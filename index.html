@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi — la mascotte qui aide sans déranger</title>
+<meta name="description" content="Démo du défi CESI Arras, Nuit de l'Info 2026 : une mascotte d'interface contextuelle, discrète et contrôlable.">
+<style>
+  :root {
+    --bg: #f6f5fb; --surface: #ffffff; --fg: #1d1b2c; --muted: #66637a; --line: #e5e2f0;
+    --accent: #6d5dfc; --accent-soft: #eeebff; --ok: #12a37a; --warn: #e8890c; --err: #e5484d;
+    --radius: 16px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#13121c; --surface:#1d1b2b; --fg:#f0eef9; --muted:#a3a0bb; --line:#302d44; --accent-soft:#29254a; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg:#13121c; --surface:#1d1b2b; --fg:#f0eef9; --muted:#a3a0bb; --line:#302d44; --accent-soft:#29254a; color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line);
+  }
+  .bar { max-width: 1120px; margin: auto; padding: 12px 16px; display: flex; align-items: center; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; color: var(--fg); }
+  .logo span { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #b8adff, #6d5dfc 60%, #3f2fc9); display: grid; place-items: center; color: #fff; }
+  nav.links { display: flex; gap: 4px; margin-left: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 10px; font-size: 15px; font-weight: 500; }
+  nav.links a:hover { background: var(--accent-soft); color: var(--fg); }
+  .icon-btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); width: 40px; height: 40px; border-radius: 12px; cursor: pointer; font-size: 18px; }
+
+  main { max-width: 1120px; margin: auto; padding: 0 16px 120px; }
+  section { margin-top: 64px; }
+  h1 { font-size: clamp(34px, 5.5vw, 58px); line-height: 1.05; letter-spacing: -.035em; margin: 0 0 18px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.02em; margin: 0 0 8px; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 640px; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 5px 12px; border-radius: 99px; margin-bottom: 18px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+
+  .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; padding-top: 56px; margin-top: 0; }
+  .hero-art { aspect-ratio: 1; border-radius: 32px; background: radial-gradient(circle at 50% 45%, #2a2160 0%, #120e2b 70%); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .hero-art .stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 20%, #fff9, transparent), radial-gradient(1.5px 1.5px at 85% 65%, #fff6, transparent), radial-gradient(1px 1px at 35% 80%, #fffa, transparent), radial-gradient(1px 1px at 55% 50%, #fff7, transparent), radial-gradient(1.5px 1.5px at 10% 60%, #fff8, transparent); }
+  .hero-art .halo { width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #6d5dfc66, transparent 70%); position: absolute; }
+  .hero-art p { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: #cfc8ff; font-size: 14px; margin: 0; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 12px 18px; border-radius: 12px; font: 600 15px system-ui; cursor: pointer; text-decoration: none; transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px -8px rgba(60,40,180,.4); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card h3 { margin: 10px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--accent-soft); }
+  [data-lumi-astuce] { position: relative; }
+  [data-lumi-astuce]::after { content: "💡"; position: absolute; top: 14px; right: 14px; font-size: 13px; opacity: .55; }
+
+  .pillars { grid-template-columns: repeat(4, 1fr); }
+  .pillar b { display: block; font-size: 30px; letter-spacing: -.03em; color: var(--accent); }
+
+  .split { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: start; }
+  form.card { padding: 26px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .field label i { color: var(--err); font-style: normal; }
+  .field input, .field select { width: 100%; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 11px; background: var(--bg); color: var(--fg); font: 15px system-ui; }
+  .field input:focus, .field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+  .field input[data-lumi-touched]:invalid { border-color: var(--err); }
+  .field input[data-lumi-touched]:valid { border-color: var(--ok); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 6px 0 18px; }
+  .check input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; }
+  .ok-box { display: none; background: color-mix(in srgb, var(--ok) 12%, transparent); border: 1px solid var(--ok); color: var(--fg); border-radius: 12px; padding: 14px; margin-top: 14px; }
+  .ok-box.show { display: block; }
+
+  .scenarios { grid-template-columns: repeat(2, 1fr); }
+  .scn { display: flex; gap: 14px; align-items: flex-start; }
+  .scn .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .scn h3 { margin: 2px 0 4px; font-size: 16px; }
+  .scn p { font-size: 14px; }
+  .scn .btn { margin-top: 10px; padding: 7px 12px; font-size: 13px; }
+  .kbd { font: 600 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--surface); }
+  .dead-zone { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); font-size: 14px; margin-top: 10px; user-select: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .tbl { overflow-x: auto; padding: 4px 8px; }
+
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+  details p { color: var(--muted); margin-top: 0; }
+  pre { background: #15132a; color: #e6e1ff; padding: 18px; border-radius: 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; text-align: center; padding: 32px 16px; }
+
+  @media (max-width: 860px) {
+    .hero, .split { grid-template-columns: 1fr; }
+    .hero-art { max-width: 380px; width: 100%; justify-self: center; }
+    .grid, .pillars, .scenarios { grid-template-columns: 1fr; }
+    nav.links { display: none; }
+    .bar .icon-btn { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#accueil"><span>✦</span>Lumi</a>
+    <nav class="links" aria-label="Navigation principale" data-lumi-etape="2" data-lumi-titre="La navigation" data-lumi-texte="Chaque section de la page est accessible ici. Sur mobile, demande-moi « Que puis-je faire ici ? » et je t'y emmène.">
+      <a href="#principes">Principes</a>
+      <a href="#formulaire">Essayer</a>
+      <a href="#scenarios">Scénarios</a>
+      <a href="#integration">Intégration</a>
+    </nav>
+    <button class="icon-btn" id="theme" aria-label="Basculer le thème clair / sombre" data-lumi-astuce="Ce bouton bascule le thème clair / sombre. Je m'adapte aussi automatiquement ! 🌗">🌗</button>
+  </div>
+</header>
+
+<main id="accueil">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">🌙 Nuit de l'Info 2026 · Défi CESI Arras</div>
+      <h1>La mascotte qui aide <em style="color:var(--accent);font-style:normal">sans jamais déranger.</em></h1>
+      <p class="lead">Lumi observe le contexte (hésitations, erreurs, clics de frustration, défilement perdu) et n'intervient qu'au bon moment. Et c'est toujours <b>toi</b> qui décides.</p>
+      <div class="cta">
+        <button class="btn primary" id="startTour" data-lumi-etape="1" data-lumi-titre="Bienvenue !" data-lumi-texte="Je suis Lumi, ta mascotte d'interface. Je vais te montrer en 5 étapes comment je fonctionne. Utilise les flèches ← → du clavier si tu préfères.">✨ Visite guidée</button>
+        <a class="btn" href="#formulaire">Tester le formulaire →</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="stars"></div><div class="halo"></div><p>Lumi vit en bas à droite de ton écran ↘</p></div>
+  </section>
+
+  <section id="principes">
+    <h2>Quatre principes, zéro Clippy</h2>
+    <p class="sub">Le problème des mascottes d'antan : elles parlaient pour exister. Lumi parle pour être utile.</p>
+    <div class="grid pillars" data-lumi-etape="3" data-lumi-titre="Mes 4 règles" data-lumi-texte="Utile, discret, contrôlable, inclusif. Chaque message que je t'envoie a un bouton « Pourquoi ce message ? » : je suis transparent sur ce qui me fait réagir.">
+      <div class="card pillar"><b>Utile</b><p>Déclenché uniquement par des signaux concrets : erreur, blocage, hésitation.</p></div>
+      <div class="card pillar"><b>Discret</b><p>Limiteur de fréquence, 3 niveaux de bavardage, jamais de vol du focus.</p></div>
+      <div class="card pillar"><b>Contrôlable</b><p>« Pourquoi ? », « Ne plus me le dire », déplaçable, cachable (<span class="kbd">Alt</span>+<span class="kbd">L</span>).</p></div>
+      <div class="card pillar"><b>Inclusif</b><p>Clavier, lecteurs d'écran, mouvement réduit, thème sombre, RGPD-friendly.</p></div>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <div class="card" data-lumi-astuce="Je repère les erreurs de saisie et je les traduis en français normal : fini les « Veuillez respecter le format requis ». ✍️">
+        <div class="ico">✍️</div><h3>Erreurs humanisées</h3><p>Les messages de validation techniques deviennent des phrases claires et actionnables.</p></div>
+      <div class="card" data-lumi-astuce="Clique 4 fois très vite au même endroit : je comprendrai que quelque chose te bloque. 😤">
+        <div class="ico">😤</div><h3>Anti-frustration</h3><p>Détection des « rage clicks » et explication de ce qui bloque vraiment.</p></div>
+      <div class="card" data-lumi-astuce="Si tu fais plusieurs allers-retours rapides dans la page, je te propose un raccourci vers la bonne section. 🧭">
+        <div class="ico">🧭</div><h3>Boussole</h3><p>Défilement erratique détecté → raccourcis vers les sections de la page.</p></div>
+    </div>
+  </section>
+
+  <section id="formulaire">
+    <div class="split">
+      <div>
+        <h2>Essaie-le pour de vrai</h2>
+        <p class="sub">Ce formulaire est volontairement exigeant. Fais des erreurs, hésite, clique sur le bouton grisé… et observe Lumi.</p>
+        <div class="card" style="font-size:15px">
+          <p style="margin:0 0 8px"><b>À tester :</b></p>
+          <ul style="margin:0;padding-left:20px;color:var(--muted)">
+            <li>Tape <code>marie.dupont</code> dans l'e-mail puis quitte le champ.</li>
+            <li>Reste 12 secondes dans le champ « Code postal ».</li>
+            <li>Clique 4 fois vite sur « Créer mon compte » grisé.</li>
+            <li>Remplis tout correctement 🎉</li>
+          </ul>
+        </div>
+      </div>
+      <form class="card" id="signup" novalidate data-lumi-succes="Compte créé ! 🎉 Bienvenue à bord. Tu as tout rempli du premier coup ou presque, bravo." data-lumi-etape="4" data-lumi-titre="Je t'aide à remplir" data-lumi-texte="Ici je surveille les erreurs et les hésitations. Si tu restes bloqué·e sur un champ, je te donne un indice. Si tu te trompes, je t'explique pourquoi, en français normal.">
+        <div class="row2">
+          <div class="field"><label for="prenom">Prénom <i>*</i></label><input id="prenom" name="prenom" required minlength="2" autocomplete="given-name"></div>
+          <div class="field"><label for="nom">Nom <i>*</i></label><input id="nom" name="nom" required minlength="2" autocomplete="family-name"></div>
+        </div>
+        <div class="field"><label for="email">Adresse e-mail <i>*</i></label>
+          <input id="email" name="email" type="email" required autocomplete="email" data-lumi-aide="Utilise une adresse que tu consultes vraiment : on t'y enverra le lien d'activation."></div>
+        <div class="row2">
+          <div class="field"><label for="cp">Code postal <i>*</i></label>
+            <input id="cp" name="cp" required inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code"
+              data-lumi-aide="C'est 5 chiffres, par exemple <b>62000</b> pour Arras."
+              data-lumi-erreur="Un code postal français contient exactement 5 chiffres (ex. 62000)."></div>
+          <div class="field"><label for="age">Âge <i>*</i></label><input id="age" name="age" type="number" min="15" max="120" required></div>
+        </div>
+        <div class="field"><label for="mdp">Mot de passe <i>*</i></label>
+          <input id="mdp" name="mdp" type="password" required minlength="10" autocomplete="new-password"
+            data-lumi-aide="Astuce : une phrase de passe comme <b>3-chats-dansent-la-nuit</b> est plus sûre et plus facile à retenir qu'un mot compliqué."></div>
+        <label class="check"><input type="checkbox" required id="cgu" name="cgu"> <span>J'accepte que Lumi soit un peu trop sympa. <i style="color:var(--err);font-style:normal">*</i></span></label>
+        <button class="btn primary" id="submit" type="submit" disabled style="width:100%;justify-content:center">Créer mon compte</button>
+        <div class="ok-box" id="ok" role="status">✅ Compte de démonstration créé. (Rien n'est envoyé nulle part.)</div>
+      </form>
+    </div>
+  </section>
+
+  <section id="scenarios">
+    <h2>Scénarios pour le jury</h2>
+    <p class="sub">Chaque comportement se déclenche naturellement. Les boutons « Forcer » existent juste pour gagner du temps pendant la démo.</p>
+    <div class="grid scenarios">
+      <div class="card scn"><div class="num">1</div><div><h3>Clic de frustration</h3><p>Clique 4 fois très vite dans la zone ci-dessous, qui n'est pas cliquable.</p><div class="dead-zone">Zone non cliquable — tape-moi dessus</div></div></div>
+      <div class="card scn"><div class="num">2</div><div><h3>Utilisateur perdu</h3><p>Fais défiler la page rapidement de haut en bas plusieurs fois. Lumi propose les sections.</p><button class="btn" data-force="perdu">Forcer</button></div></div>
+      <div class="card scn"><div class="num">3</div><div><h3>Coupure réseau</h3><p>Coupe le Wi-Fi (ou DevTools → Offline). Lumi rassure : rien n'est perdu.</p><button class="btn" data-force="offline">Forcer</button></div></div>
+      <div class="card scn"><div class="num">4</div><div><h3>Retour après absence</h3><p>Commence le formulaire, change d'onglet plus d'une minute, reviens : Lumi te ramène au bon champ.</p><button class="btn" data-force="retour">Forcer</button></div></div>
+      <div class="card scn"><div class="num">5</div><div><h3>Inactivité</h3><p>Ne touche à rien 45 s : Lumi s'endort (sans un mot). Bouge la souris pour le réveiller.</p><button class="btn" data-force="dodo">Forcer</button></div></div>
+      <div class="card scn"><div class="num">6</div><div><h3>Mode muet</h3><p>Passe en « Muet » dans les réglages : les conseils s'accumulent dans une pastille au lieu d'interrompre.</p><button class="btn" data-force="muet">Ouvrir les réglages</button></div></div>
+      <div class="card scn"><div class="num">7</div><div><h3>Accessibilité</h3><p>Navigue au clavier : <span class="kbd">Tab</span> jusqu'à Lumi, <span class="kbd">Entrée</span> pour le menu, flèches pour le déplacer, <span class="kbd">Échap</span> pour fermer.</p></div></div>
+      <div class="card scn"><div class="num">8</div><div><h3>Easter egg</h3><p>Pour les vrais : <span class="kbd">↑ ↑ ↓ ↓ ← → ← → B A</span></p><button class="btn" data-force="fete">Forcer</button></div></div>
+    </div>
+  </section>
+
+  <section id="comparatif">
+    <h2>Ce qui change par rapport aux mascottes d'avant</h2>
+    <div class="card tbl" data-lumi-etape="5" data-lumi-titre="Le contrôle, c'est toi" data-lumi-texte="Clique sur moi à tout moment : menu, réglages (muet / discret / bavard), visite guidée… Et Alt + L me cache instantanément. C'est tout, bonne navigation ! ✨">
+      <table>
+        <thead><tr><th>Problème historique</th><th>Réponse de Lumi</th></tr></thead>
+        <tbody>
+          <tr><td>Interrompt sans raison</td><td>Uniquement sur signal concret, avec un limiteur (45 s en mode discret). Le reste attend dans une pastille.</td></tr>
+          <tr><td>Boîte noire</td><td>Chaque message affiche « Pourquoi ce message ? » avec le déclencheur exact.</td></tr>
+          <tr><td>Impossible à faire taire</td><td>3 niveaux de bavardage, « Ne plus me le dire » par message, masquage complet (<span class="kbd">Alt</span>+<span class="kbd">L</span>). Tout est mémorisé.</td></tr>
+          <tr><td>Cache le contenu</td><td>Déplaçable à la souris, au doigt ou au clavier. Position mémorisée.</td></tr>
+          <tr><td>Vole le focus</td><td>N'appelle jamais <code>focus()</code> sans action explicite de l'utilisateur.</td></tr>
+          <tr><td>Inaccessible</td><td>ARIA live polite, clavier complet, respect de <code>prefers-reduced-motion</code>, contrastes AA.</td></tr>
+          <tr><td>Données personnelles</td><td>Aucune requête réseau, aucune IA, aucun traceur. Préférences en localStorage uniquement.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="integration">
+    <h2>Intégration en 1 ligne</h2>
+    <p class="sub">Web Component natif, sans dépendance, ~12 ko gzip. Fonctionne dans n'importe quelle application web.</p>
+<pre><code>&lt;script src="lumi.js" defer&gt;&lt;/script&gt;
+
+&lt;!-- Optionnel : enrichir le contexte avec des attributs HTML --&gt;
+&lt;input data-lumi-aide="Indice affiché si l'utilisateur hésite"
+       data-lumi-erreur="Message d'erreur sur mesure"&gt;
+&lt;div data-lumi-astuce="Astuce au survol prolongé"&gt;…&lt;/div&gt;
+&lt;section data-lumi-etape="1" data-lumi-titre="…" data-lumi-texte="…"&gt;
+
+// API JavaScript
+Lumi.say("Bonjour !", { mood: "happy" });
+Lumi.suggest({ id: "promo", prio: "normal", text: "…", reason: "…" });
+Lumi.startTour();</code></pre>
+
+    <h2 style="margin-top:40px">Questions fréquentes</h2>
+    <details><summary>Pourquoi pas d'IA générative ?</summary><p>Le règlement la rend optionnelle, et une mascotte contextuelle bien conçue n'en a pas besoin : les règles sont prévisibles, explicables, instantanées et ne transmettent aucune donnée. L'API <code>Lumi.say()</code> permet de brancher un modèle plus tard si on le souhaite.</p></details>
+    <details><summary>Le personnage est-il original ?</summary><p>Oui. Lumi est une petite créature-lanterne dessinée en SVG pour la Nuit de l'Info : une ampoule-antenne qui s'éteint quand il dort et s'affole quand quelque chose ne va pas. Aucune reprise de personnage existant.</p></details>
+    <details><summary>Comment l'adapter à notre application ?</summary><p>Changez les couleurs via les variables CSS <code>--lumi-accent</code>, <code>--lumi-light</code>, <code>--lumi-deep</code>, ajoutez des attributs <code>data-lumi-*</code> à vos champs et sections. Rien d'autre.</p></details>
+  </section>
+</main>
+
+<footer>Lumi · Défi « Réinventer la mascotte de l'interface » · CESI Arras · Nuit de l'Info 2026</footer>
+
+<script src="lumi.js" defer></script>
+<script>
+  // --- Thème
+  const root = document.documentElement;
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    document.querySelector('lumi-mascotte')?.setAttribute('theme', root.dataset.theme);
+  });
+
+  // --- Formulaire : bouton actif seulement si tout est valide
+  const form = document.getElementById('signup'), submit = document.getElementById('submit');
+  const refresh = () => { submit.disabled = ![...form.elements].every((el) => !el.willValidate || el.validity.valid); };
+  form.addEventListener('input', refresh); form.addEventListener('change', refresh);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('ok').classList.add('show');
+    submit.textContent = 'Compte créé ✓';
+  });
+
+  // --- Visite guidée & scénarios forcés
+  document.getElementById('startTour').addEventListener('click', () => Lumi.startTour());
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-force]'); if (!b) return;
+    const L = window.Lumi, f = b.dataset.force;
+    L.lastSpoke = 0; L.session.clear();
+    if (f === 'perdu') L.suggest({ id: 'perdu', prio: 'high', mood: 'thinking', text: 'Tu sembles chercher quelque chose. Je t\'emmène directement à une section ?', actions: L.sections().slice(0, 4).map((s) => ({ label: s.label, run: () => L.goTo(s.el) })), reason: 'Tu as fait plusieurs allers-retours rapides dans la page.' });
+    if (f === 'offline') window.dispatchEvent(new Event('offline'));
+    if (f === 'retour') { L.leftAt = Date.now() - 120000; L.lastFormField = L.lastFormField || document.getElementById('email'); document.dispatchEvent(new Event('visibilitychange')); }
+    if (f === 'dodo') L.mood('sleepy', 0);
+    if (f === 'muet') L.openSettings();
+    if (f === 'fete') L.party();
+  });
+</script>
+</body>
+</html>
