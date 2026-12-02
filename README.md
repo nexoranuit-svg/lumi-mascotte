@@ -14,7 +14,7 @@ Chaque intervention est **explicable, désactivable et respectueuse** de l'utili
 |---|---|
 | **Utilité réelle** | Messages déclenchés par des signaux concrets : erreur de saisie, hésitation sur un champ, clics de frustration, défilement perdu, coupure réseau, retour après absence. |
 | **Contexte** | Lumi lit la page : libellés des champs, règles de validation HTML5, bouton désactivé et champs manquants, sections de la page. |
-| **Personnalité** | Personnage SVG animé avec 7 humeurs (content, pensif, inquiet, surpris, endormi, clin d'œil, fête), yeux qui suivent le curseur, ampoule-antenne expressive. |
+| **Personnalité** | Personnage SVG animé avec 9 émotions (joie, réflexion, sommeil, confusion, aide, inquiétude, surprise, clin d'œil, fête), transitions fluides, yeux et corps qui réagissent à la souris, ampoule-antenne expressive. |
 | **Contrôle utilisateur** | 3 niveaux (Muet / Discret / Bavard), « Pourquoi ce message ? », « Ne plus me le dire », déplaçable, cachable (`Alt + L`), mémoire réinitialisable. |
 | **Personnage original** | Créé pour l'occasion, aucune reprise de personnage protégé. |
 | **IA optionnelle** | Aucune IA : moteur de règles prévisible, instantané, sans aucune donnée envoyée. |
@@ -45,6 +45,17 @@ Chaque message a une **priorité** (`low`, `normal`, `high`, `user`). Le mode ch
 
 Les messages déjà vus ne sont pas répétés, un message moins important n'en coupe jamais un plus important,
 et Lumi **ne déplace jamais le focus** sans action de l'utilisateur.
+
+## 🎨 Design du site de démonstration
+
+- Identité futuriste : Midnight Blue, Violet, Electric Cyan, glassmorphism, dégradés lumineux.
+- Hero immersif : particules lumineuses (canvas), orbites, halo, parallaxe à la souris, textes qui apparaissent progressivement.
+- « Découvrir Lumi » : onde de choc + gerbe de particules + orbe de lumière qui rejoint la mascotte, puis visite guidée.
+- Sélecteur d'émotions dans le hero : la grande Lumi (`<lumi-avatar>`) **et** la mascotte flottante réagissent.
+- Section « Essayer » : missions qui se cochent **à partir des vrais événements** de Lumi, journal du moteur de contexte en direct, jauge de progression, force du mot de passe.
+- Scénarios jury : cartes filtrables, scénarios essentiels mis en avant, bouton « Tester le scénario » qui passe par le vrai moteur (vrais `pointerdown`, vrai délai d'hésitation…).
+- Intégration : onglets de code avec coloration syntaxique maison et bouton Copier.
+- Thème clair / sombre mémorisé, navbar en verre au défilement, menu mobile, aucune bibliothèque externe (hors polices).
 
 ## ♿ Accessibilité
 
@@ -91,7 +102,7 @@ C'est tout : la balise `<lumi-mascotte>` est ajoutée automatiquement. Pour enri
 ```js
 Lumi.say('Bonjour !', { mood: 'happy', actions: [{ label: 'OK' }] });
 Lumi.suggest({ id: 'nouveaute', prio: 'normal', text: '…', reason: '…', once: 'forever' });
-Lumi.mood('thinking');          // idle | happy | thinking | worried | surprised | sleepy | wink
+Lumi.mood('thinking');          // idle | happy | thinking | sleepy | confused | helping | worried | surprised | wink
 Lumi.startTour();
 Lumi.addEventListener('lumi:message', (e) => console.log(e.detail));
 ```
@@ -106,7 +117,7 @@ Attributs : `theme="light|dark"`, `hesitation="8000"` (délai d'hésitation en m
 
 ## 📁 Fichiers
 
-- `lumi.js` — le composant (un seul fichier, sans dépendance)
+- `lumi.js` — `<lumi-mascotte>` (la mascotte) et `<lumi-avatar>` (le personnage seul), un seul fichier sans dépendance
 - `index.html` — page de démonstration + scénarios pour le jury
 - `lumi-demo-autonome.html` — la démo en **un seul fichier** (à ouvrir directement ou héberger)
 
