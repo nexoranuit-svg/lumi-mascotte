@@ -48,6 +48,7 @@
     wink:      'M50 76 Q60 86 70 76',
     confused:  'M51 80 Q55 76 60 80 Q65 84 69 79',
     helping:   'M50 76 Q60 88 70 76 Q60 80 50 76 Z',
+    listening: 'M56.5 79 a3.5 4 0 1 0 7 0 a3.5 4 0 1 0 -7 0',
   };
 
   const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -134,6 +135,38 @@
       backReason: 'Tu as quitté cet onglet plus d\'une minute.',
       night: (h, m) => `Il est ${h}h${m}… 🌙 Pense à boire un verre d'eau, la nuit est encore longue !`,
       nightReason: 'Il est tard et tu es actif·ve depuis un moment.',
+
+      // --- Conversation (voix ou texte)
+      bcp: 'fr-FR',
+      mTalk: ['Parler à Lumi', 'Message vocal ou question écrite'],
+      talkTitle: 'Parler à Lumi', micStart: 'Enregistrer un message vocal', micStop: 'Arrêter l\'enregistrement',
+      talkIdle: 'Appuie sur le micro et pose ta question, ou écris-la.', listening: 'Je t\'écoute…', processing: 'Je réfléchis…',
+      askPh: 'Écris ta question…', askLabel: 'Ta question pour Lumi', send: 'Envoyer', listen: '🔊 Écouter', you: 'Toi', yourClip: 'Ton message vocal',
+      privLocal: '🔒 Transcription sur ton appareil. Ton enregistrement reste en mémoire, il n\'est ni envoyé ni sauvegardé.',
+      privRemote: '⚠️ Ton navigateur transcrit la voix avec son propre service en ligne (Lumi, elle, n\'envoie rien). Tu peux aussi écrire.',
+      privNone: 'Ton navigateur ne sait pas transcrire la voix : ton message vocal reste écoutable ici, et tu peux écrire ta question.',
+      consent: 'Pour comprendre ta voix, ton navigateur va envoyer l\'audio à son service de reconnaissance (par exemple Google pour Chrome). Lumi n\'envoie rien elle-même et rien n\'est sauvegardé.',
+      consentYes: 'J\'accepte', consentNo: 'Enregistrer sans transcription',
+      installing: 'Préparation de la reconnaissance vocale sur ton appareil…',
+      noMic: 'Aucun micro disponible dans ce navigateur. Tu peux écrire ta question.',
+      micDenied: 'Accès au micro refusé. Tu peux l\'autoriser dans ton navigateur, ou écrire ta question.',
+      noSpeech: 'Je n\'ai rien entendu. Réessaie un peu plus près du micro, ou écris ta question.',
+      srFail: 'La transcription a échoué. Ton message vocal est gardé ci-dessous : tu peux l\'écouter ou écrire ta question.',
+      clipOnly: 'Message enregistré (sans transcription). Écris-moi ta question pour que je puisse t\'aider.',
+      voiceLabel: 'Lire mes messages à voix haute',
+      chips: ['Que puis-je faire ici ?', 'Pourquoi le bouton est grisé ?', 'Emmène-moi au projet', 'Tais-toi'],
+      rGreet: 'Salut ! 👋 Je suis là si tu as besoin. Demande-moi de t\'aider, de t\'emmener quelque part ou de changer de mode.',
+      rWho: 'Je suis <b>Lumi</b>, une petite lanterne qui aide sans déranger. Je comprends ce qui se passe sur la page et je n\'interviens que si tu bloques.',
+      rThanks: 'Avec plaisir ! 😊', rJoke: 'Pourquoi les lanternes ne mentent jamais ? Parce qu\'elles sont toujours <b>transparentes</b>. 💡',
+      rTime: (h, m) => `Il est ${h}h${m}.`,
+      rSilence: 'D\'accord, je passe en mode <b>Silence</b>. Clique sur moi quand tu veux.',
+      rCalm: 'Mode <b>Calme</b> activé : je n\'interviens que si tu bloques.', rInteractive: 'Mode <b>Interactif</b> activé : je te donnerai plus d\'astuces.',
+      rHide: 'Je me cache. Le bouton « Afficher Lumi » ou Alt + L me fera revenir. 👋', rTour: 'C\'est parti pour la visite guidée !',
+      rPrivacy: 'Je garde seulement mes réglages dans ce navigateur (mode, position, messages masqués). Ta voix et tes réponses de formulaire ne sont jamais sauvegardées, et je n\'envoie rien sur le réseau.',
+      rGoto: (s) => `Je t\'emmène à « ${s} ». 🧭`, rGotoWhich: 'Où veux-tu aller ?',
+      rNoProblem: 'Je ne vois pas d\'erreur sur cette page pour l\'instant. Dis-moi ce qui ne marche pas, ou clique 4 fois sur l\'élément qui bloque : je regarderai.',
+      rUnknown: 'Je n\'ai pas bien compris. 🤔 Je peux t\'aider sur cette page, expliquer une erreur, t\'emmener à une section, changer de mode ou me cacher.',
+      tagAnswer: 'réponse',
     },
     en: {
       q: (s) => `“${s}”`,
@@ -210,6 +243,37 @@
       backReason: 'You left this tab for more than a minute.',
       night: (h, m) => `It's ${h}:${m}… 🌙 Remember to drink some water, the night is still young!`,
       nightReason: 'It\'s late and you\'ve been active for a while.',
+
+      bcp: 'en-US',
+      mTalk: ['Talk to Lumi', 'Voice message or typed question'],
+      talkTitle: 'Talk to Lumi', micStart: 'Record a voice message', micStop: 'Stop recording',
+      talkIdle: 'Press the mic and ask your question, or type it.', listening: 'I\'m listening…', processing: 'Thinking…',
+      askPh: 'Type your question…', askLabel: 'Your question for Lumi', send: 'Send', listen: '🔊 Listen', you: 'You', yourClip: 'Your voice message',
+      privLocal: '🔒 Transcribed on your device. Your recording stays in memory and is never sent or saved.',
+      privRemote: '⚠️ Your browser transcribes voice with its own online service (Lumi herself sends nothing). You can also type.',
+      privNone: 'Your browser can\'t transcribe voice: your voice message stays playable here, and you can type your question.',
+      consent: 'To understand your voice, your browser will send the audio to its speech service (for example Google for Chrome). Lumi sends nothing herself and nothing is saved.',
+      consentYes: 'I agree', consentNo: 'Record without transcription',
+      installing: 'Setting up on-device speech recognition…',
+      noMic: 'No microphone available in this browser. You can type your question.',
+      micDenied: 'Microphone access denied. You can allow it in your browser, or type your question.',
+      noSpeech: 'I didn\'t hear anything. Try a little closer to the mic, or type your question.',
+      srFail: 'Transcription failed. Your voice message is kept below: you can play it or type your question.',
+      clipOnly: 'Message recorded (no transcription). Type your question so I can help.',
+      voiceLabel: 'Read my messages aloud',
+      chips: ['What can I do here?', 'Why is the button greyed out?', 'Take me to the project', 'Be quiet'],
+      rGreet: 'Hi! 👋 I\'m here if you need me. Ask me to help, take you somewhere or change my mode.',
+      rWho: 'I\'m <b>Lumi</b>, a little lantern that helps without getting in the way. I understand what\'s happening on the page and only step in when you\'re stuck.',
+      rThanks: 'You\'re welcome! 😊', rJoke: 'Why do lanterns never lie? Because they\'re always <b>transparent</b>. 💡',
+      rTime: (h, m) => `It's ${h}:${m}.`,
+      rSilence: 'Okay, switching to <b>Silent</b> mode. Click me whenever you like.',
+      rCalm: '<b>Calm</b> mode on: I only step in when you\'re stuck.', rInteractive: '<b>Interactive</b> mode on: I\'ll share more tips.',
+      rHide: 'Hiding now. The “Show Lumi” button or Alt + L brings me back. 👋', rTour: 'Let\'s start the guided tour!',
+      rPrivacy: 'I only keep my settings in this browser (mode, position, muted messages). Your voice and form answers are never saved, and I send nothing over the network.',
+      rGoto: (s) => `Taking you to “${s}”. 🧭`, rGotoWhich: 'Where would you like to go?',
+      rNoProblem: 'I don\'t see any error on this page right now. Tell me what isn\'t working, or click the blocking element 4 times: I\'ll take a look.',
+      rUnknown: 'I didn\'t quite get that. 🤔 I can help with this page, explain an error, take you to a section, change my mode or hide.',
+      tagAnswer: 'answer',
     },
     ar: {
       q: (s) => `«${s}»`,
@@ -286,6 +350,37 @@
       backReason: 'غادرتَ هذا التبويب أكثر من دقيقة.',
       night: (h, m) => `الساعة ${h}:${m}… 🌙 لا تنسَ شرب الماء، فالليل ما زال طويلاً!`,
       nightReason: 'الوقت متأخر وأنت نشط منذ مدة.',
+
+      bcp: 'ar-SA',
+      mTalk: ['تحدّث مع لومي', 'رسالة صوتية أو سؤال مكتوب'],
+      talkTitle: 'تحدّث مع لومي', micStart: 'تسجيل رسالة صوتية', micStop: 'إيقاف التسجيل',
+      talkIdle: 'اضغط على الميكروفون واطرح سؤالك، أو اكتبه.', listening: 'أنا أستمع إليك…', processing: 'أفكر…',
+      askPh: 'اكتب سؤالك…', askLabel: 'سؤالك إلى لومي', send: 'إرسال', listen: '🔊 استمع', you: 'أنت', yourClip: 'رسالتك الصوتية',
+      privLocal: '🔒 يتم التفريغ النصي على جهازك. يبقى تسجيلك في الذاكرة فقط، ولا يُرسل ولا يُحفظ.',
+      privRemote: '⚠️ يفرّغ متصفحك الصوت عبر خدمته الخاصة على الإنترنت (أما لومي فلا ترسل شيئاً). يمكنك الكتابة أيضاً.',
+      privNone: 'متصفحك لا يستطيع تفريغ الصوت: تبقى رسالتك الصوتية قابلة للاستماع هنا، ويمكنك كتابة سؤالك.',
+      consent: 'لفهم صوتك، سيرسل متصفحك التسجيل إلى خدمة التعرف على الكلام الخاصة به (مثل Google في Chrome). لومي نفسها لا ترسل شيئاً ولا يُحفظ أي شيء.',
+      consentYes: 'أوافق', consentNo: 'تسجيل دون تفريغ نصي',
+      installing: 'جارٍ تجهيز التعرف على الكلام على جهازك…',
+      noMic: 'لا يوجد ميكروفون متاح في هذا المتصفح. يمكنك كتابة سؤالك.',
+      micDenied: 'رُفض الوصول إلى الميكروفون. يمكنك السماح به من إعدادات المتصفح، أو كتابة سؤالك.',
+      noSpeech: 'لم أسمع شيئاً. اقترب قليلاً من الميكروفون، أو اكتب سؤالك.',
+      srFail: 'تعذّر التفريغ النصي. رسالتك الصوتية محفوظة أدناه: يمكنك الاستماع إليها أو كتابة سؤالك.',
+      clipOnly: 'سُجّلت الرسالة (دون تفريغ نصي). اكتب لي سؤالك لأتمكن من مساعدتك.',
+      voiceLabel: 'قراءة رسائلي بصوت عالٍ',
+      chips: ['ماذا يمكنني أن أفعل هنا؟', 'لماذا الزر معطّل؟', 'خذني إلى المشروع', 'اصمتي'],
+      rGreet: 'مرحباً! 👋 أنا هنا إن احتجتني. اطلب مني المساعدة، أو أن آخذك إلى مكان ما، أو أن أغيّر وضعي.',
+      rWho: 'أنا <b>لومي</b>، فانوس صغير يساعد دون أن يزعج. أفهم ما يحدث في الصفحة ولا أتدخل إلا عندما تتعثر.',
+      rThanks: 'بكل سرور! 😊', rJoke: 'لماذا لا تكذب الفوانيس أبداً؟ لأنها دائماً <b>شفافة</b>. 💡',
+      rTime: (h, m) => `الساعة الآن ${h}:${m}.`,
+      rSilence: 'حسناً، أنتقل إلى الوضع <b>الصامت</b>. انقر عليّ متى شئت.',
+      rCalm: 'تم تفعيل الوضع <b>الهادئ</b>: لا أتدخل إلا عندما تتعثر.', rInteractive: 'تم تفعيل الوضع <b>التفاعلي</b>: سأقدّم لك نصائح أكثر.',
+      rHide: 'سأختفي الآن. زر «إظهار لومي» أو Alt + L يعيدني. 👋', rTour: 'لنبدأ الجولة الإرشادية!',
+      rPrivacy: 'لا أحتفظ إلا بإعداداتي في هذا المتصفح (الوضع، والموضع، والرسائل المحجوبة). لا يُحفظ صوتك ولا إجاباتك في النماذج أبداً، ولا أرسل شيئاً عبر الشبكة.',
+      rGoto: (s) => `سآخذك إلى «${s}». 🧭`, rGotoWhich: 'إلى أين تريد الذهاب؟',
+      rNoProblem: 'لا أرى أي خطأ في هذه الصفحة حالياً. أخبرني بما لا يعمل، أو انقر 4 مرات على العنصر المعطّل وسألقي نظرة.',
+      rUnknown: 'لم أفهم جيداً. 🤔 يمكنني مساعدتك في هذه الصفحة، أو شرح خطأ، أو أخذك إلى قسم، أو تغيير وضعي، أو الاختفاء.',
+      tagAnswer: 'رد',
     },
   };
   const langOf = (el) => {
@@ -504,6 +599,17 @@
   [data-mood="wink"] .eye-r .open { opacity: 0 } [data-mood="wink"] .eye-r .joy { opacity: 1 }
   [data-mood="wink"] .cheek { opacity: .85 }
 
+  /* --- Écoute (message vocal) --- */
+  [data-mood="listening"] .eye { transform: scale(1.1); }
+  [data-mood="listening"] .brow { opacity: 1; transform: translateY(-3px); }
+  [data-mood="listening"] .react { transform: rotate(7deg); }
+  [data-mood="listening"] .arm-l { transform: translate(3px, -13px) rotate(135deg); }
+  [data-mood="listening"] .bulb { fill: #ff8fc7; animation: think .8s ease-in-out infinite; }
+  [data-mood="listening"] .rays { opacity: .7; animation: spin 4s linear infinite; }
+  /* --- Parole (synthèse vocale) --- */
+  .talking .mouth { animation: talk .16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes talk { from { transform: scaleY(.5); } to { transform: scaleY(1.6); } }
+
   .party .react { animation: party .6s ease-in-out 4 !important; }
   @keyframes party { 25% { transform: rotate(-14deg) translateY(-9px) } 75% { transform: rotate(14deg) translateY(-9px) } }
   `;
@@ -646,6 +752,47 @@
   .caret::after { content: "▍"; animation: caret .8s steps(1) infinite; color: var(--lumi-cyan); }
   @keyframes caret { 50% { opacity: 0 } }
 
+  /* Conversation */
+  .panel.menu { max-height: min(640px, calc(100vh - 140px)); overflow: auto; }
+  .convo { list-style: none; margin: 8px 0 6px; padding: 0; max-height: 240px; overflow: auto; display: grid; gap: 8px; }
+  .convo[hidden] { display: none; }
+  .convo li { padding: 8px 11px; border-radius: 14px; font-size: 14px; max-width: 94%; border: 1px solid var(--lumi-line); }
+  .convo li p { margin: 0; }
+  .convo .who { display: block; font-size: 11px; font-weight: 700; color: var(--lumi-muted); margin-bottom: 2px; }
+  .convo .me { justify-self: end; background: var(--lumi-solid); border-color: var(--lumi-accent); }
+  .convo .lumi { justify-self: start; background: var(--lumi-chip); }
+  .convo .lumi p b { color: var(--lumi-strong); }
+  .convo audio { display: block; width: 230px; max-width: 100%; height: 34px; margin-top: 6px; }
+  .convo .actions { margin-top: 8px; }
+  .convo .link { margin-top: 6px; }
+  .talk { display: flex; align-items: center; gap: 12px; padding: 8px 0 10px; }
+  .mic { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; display: grid; place-items: center;
+    background: linear-gradient(135deg, #8b6cff, #5b3df5); box-shadow: 0 8px 20px -8px rgba(124,92,255,.9); transition: transform .2s; }
+  .mic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mic:hover { transform: scale(1.06); }
+  .mic:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .mic:focus-visible { outline: 2px solid var(--lumi-cyan); outline-offset: 3px; }
+  .mic[aria-pressed="true"] { background: linear-gradient(135deg, #ff5c8a, #d91a4d); }
+  .mic[aria-pressed="true"]::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #ff5c8a; animation: ring 1.2s ease-out infinite; }
+  @keyframes ring { from { transform: scale(.92); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+  .talk-side { flex: 1; min-width: 0; }
+  .talk-status { margin: 0; font-size: 13px; color: var(--lumi-muted); overflow-wrap: anywhere; }
+  .meter { display: flex; gap: 3px; height: 18px; align-items: center; margin-top: 6px; opacity: .3; }
+  .rec .meter { opacity: 1; }
+  .meter i { width: 4px; height: 16px; border-radius: 2px; background: var(--lumi-cyan); transform: scaleY(.2); transition: transform .08s; }
+  .ask { display: flex; gap: 6px; }
+  .ask input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--lumi-line); background: var(--lumi-solid); color: var(--lumi-fg); font: inherit; font-size: 14px; }
+  .ask input::placeholder { color: var(--lumi-muted); }
+  .ask input:focus { outline: 2px solid var(--lumi-cyan); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { border: 1px solid var(--lumi-line); background: transparent; color: var(--lumi-fg); font-size: 12.5px; padding: 5px 10px; border-radius: 99px; cursor: pointer; transition: border-color .2s; }
+  .chip:hover { border-color: var(--lumi-accent); }
+  .chip:focus-visible { outline: 2px solid var(--lumi-cyan); outline-offset: 2px; }
+  .consent { margin: 2px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--lumi-chip); border-inline-start: 3px solid #fbbf24; font-size: 13px; }
+  .consent[hidden] { display: none; }
+  .consent p { margin: 0; }
+  .priv { margin: 10px 0 0; min-height: 0; }
+
   /* Apparition / disparition */
   .bot.entering { animation: enter .8s cubic-bezier(.2,1.4,.4,1) both; }
   .bot.leaving { animation: leave .3s cubic-bezier(.5,0,.8,.3) both; pointer-events: none; }
@@ -755,6 +902,7 @@
       Object.values(this.timers).forEach((t) => { clearTimeout(t); clearInterval(t); });
       this.ac?.abort();
       this.langObs?.disconnect();
+      if (this._talk?.recording) this.stopRec(true);
     }
 
     static get observedAttributes() { return ['lang']; }
@@ -775,9 +923,9 @@
       if (!this.store.pos && !this.tourState) { const d = this.defaultPos(); if (Math.abs(d.x - this.x) > 4) this.moveTo(d.x, d.y, true); }
       if (this.tourState) return this.tourGo(this.tourState.i);
       const menuOpen = !this.$.menu.hidden;
-      const inSettings = menuOpen && this.$.menu.dataset.view === 'settings';
+      const view = menuOpen && this.$.menu.dataset.view;
       if (this.current) this.closeBubble();
-      if (inSettings) this.openSettings(); else if (menuOpen) this.openMenu();
+      if (view === 'settings') this.openSettings(); else if (view === 'talk') { if (this._talk?.recording) this.stopRec(true); this.openTalk(); } else if (menuOpen) this.openMenu();
     }
 
     /* ---------- apparition / disparition ---------- */
@@ -899,6 +1047,22 @@
         if (act === 'menu') return this.menuAction(t.dataset.v);
         if (act === 'mode') return this.setMode(t.dataset.v);
         if (act === 'anim') return this.setAnim(!this.store.anim);
+        if (act === 'voice') return this.setVoice(!this.store.voice);
+        if (act === 'mic') return this.toggleMic();
+        if (act === 'consent-yes') return this.consent(true);
+        if (act === 'consent-no') return this.consent(false);
+        if (act === 'chip') return this.ask(this.t.chips[+t.dataset.i]);
+        if (act === 'say') return this.speak(this.talk.convo[+t.dataset.i]?.html || '');
+        if (act === 'cact') {
+          const a = this.talk.convo[+t.dataset.i]?.actions?.[+t.dataset.j];
+          if (a) { const keep = a.run?.(this); if (keep !== true) this.closeAll(); }
+        }
+      });
+      // Question écrite dans le panneau « Parler à Lumi »
+      this.root.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = e.target.querySelector('input');
+        if (inp && inp.value.trim()) { this.ask(inp.value); inp.value = ''; inp.focus(); }
       });
 
       // Survol / focus de la bulle = on suspend la fermeture automatique
@@ -1281,6 +1445,7 @@
       const mode = MODES[this.store.mode] || MODES.discret;
       const sinceLast = Date.now() - this.lastSpoke;
       if (this.masked) return this.queue(m, prio);
+      if (this.talkOpen && prio < PRIO.user) return this.queue(m, prio); // on ne coupe pas une conversation
       if (prio < mode.minPrio) return this.queue(m, prio);
       if (prio < PRIO.high && sinceLast < mode.gap) return this.queue(m, prio);
 
@@ -1352,6 +1517,7 @@
       bubble.hidden = false;
       bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
       this.typeText(m.text);
+      if (this.store.voice) this.speak(m.text);
       if (m.mood) this.mood(m.mood, 0);
       this.armAutoClose();
     }
@@ -1392,6 +1558,7 @@
 
     closeAll(returnFocus) {
       const wasMenu = !this.$.menu.hidden;
+      if (this._talk?.recording) this.stopRec(true);
       this.closeBubble();
       this.$.menu.hidden = true;
       this.$.bot.setAttribute('aria-expanded', 'false');
@@ -1420,6 +1587,7 @@
           <button class="x" data-act="close" aria-label="${t.close}">×</button></div>
         <div class="menu-list">
           ${item('help', '🧭', t.mHelp)}
+          ${item('talk', '🎙️', t.mTalk)}
           ${hasTour ? item('tour', '✨', t.mTour) : ''}
           ${item('settings', '⚙️', t.mSettings)}
           ${item('hide', '🙈', t.mHide)}
@@ -1432,6 +1600,7 @@
 
     menuAction(v) {
       if (v === 'help') return this.helpHere();
+      if (v === 'talk') return this.openTalk();
       if (v === 'tour') { this.$.menu.hidden = true; return this.startTour(); }
       if (v === 'settings') return this.openSettings();
       if (v === 'hide') return this.hide();
@@ -1449,7 +1618,10 @@
     /** Efface toutes les données locales de Lumi et revient aux valeurs par défaut */
     forget() {
       try { localStorage.removeItem(STORE_KEY); } catch { /* ignoré */ }
-      this.store = { mode: 'discret', banned: [], seen: [], pos: null, hidden: false, anim: true, visits: 0 };
+      this.store = { mode: 'discret', banned: [], seen: [], pos: null, hidden: false, anim: true, voice: false, visits: 0 };
+      this._talk?.convo.forEach((c) => c.url && URL.revokeObjectURL(c.url));
+      if (this._talk) this._talk.convo = [];
+      try { window.speechSynthesis?.cancel(); } catch { /* ignoré */ }
       this.session.clear(); this.pending = []; this.updateBadge();
       this.removeAttribute('reduced'); this.setMasked(false, false); this.placeInitial();
       this.emitSettings();
@@ -1475,6 +1647,7 @@
         </div>
         <p class="hint">${t.modes[m][1]}</p>
         <div class="row"><span id="lumi-anim-l">${t.sAnim}</span><button class="switch" role="switch" aria-checked="${this.store.anim}" data-act="anim" aria-labelledby="lumi-anim-l"></button></div>
+        ${'speechSynthesis' in window ? `<div class="row"><span id="lumi-voice-l">${t.voiceLabel}</span><button class="switch" role="switch" aria-checked="${!!this.store.voice}" data-act="voice" aria-labelledby="lumi-voice-l"></button></div>` : ''}
         <div class="row"><span>${t.sPos} <small class="tag">${t.sPosHint}</small></span><button class="btn" data-act="menu" data-v="recenter">${t.sRecenter}</button></div>
         <div class="row"><span>${t.sBanned(this.store.banned.length)}</span><button class="btn" data-act="menu" data-v="reset">${t.sReset}</button></div>
         <p class="hint" style="margin-top:6px">${t.sPrivacy}</p>`;
@@ -1487,7 +1660,7 @@
 
     emitSettings() {
       this.dispatchEvent(new CustomEvent('lumi:settings', { bubbles: true,
-        detail: { mode: this.store.mode, anim: this.store.anim, hidden: this.masked, banned: this.store.banned.length } }));
+        detail: { mode: this.store.mode, anim: this.store.anim, voice: !!this.store.voice, hidden: this.masked, banned: this.store.banned.length } }));
     }
 
     setMode(k) {
@@ -1554,6 +1727,345 @@
         this.mood('happy', 1500); // simple salut de la main, sans un mot
       }
     }
+
+    /* ================================================================ */
+    /*  Conversation : message vocal ou question écrite                 */
+    /*  - L'enregistrement reste en mémoire (Blob local), jamais envoyé  */
+    /*    par Lumi ni sauvegardé.                                       */
+    /*  - Transcription : sur l'appareil si le navigateur le permet ;   */
+    /*    sinon, uniquement après accord explicite (service du          */
+    /*    navigateur), ou enregistrement sans transcription.            */
+    /*  - Compréhension : règles locales (aucune IA).                   */
+    /*  - Réponse : écrite + voix de synthèse du système.               */
+    /* ================================================================ */
+    get talk() {
+      return (this._talk ||= { convo: [], recording: false, srMode: null, remoteOk: false, consentAsked: false });
+    }
+    get talkOpen() { return !this.$.menu.hidden && this.$.menu.dataset.view === 'talk'; }
+
+    openTalk() {
+      const t = this.t, tk = this.talk;
+      this.closeBubble();
+      this.$.menu.dataset.view = 'talk';
+      const canMic = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+      this.$.menu.innerHTML = `
+        <div class="head"><span class="dot" aria-hidden="true"></span><span class="name">${t.talkTitle}</span>
+          <button class="x" data-act="close" aria-label="${t.close}">×</button></div>
+        <ol class="convo" aria-live="polite"></ol>
+        <div class="talk">
+          <button class="mic" data-act="mic" aria-pressed="false" aria-label="${t.micStart}" ${canMic ? '' : 'disabled'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+          </button>
+          <div class="talk-side">
+            <p class="talk-status" role="status">${canMic ? t.talkIdle : t.noMic}</p>
+            <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="consent" hidden><p>${t.consent}</p>
+          <div class="actions"><button class="btn primary" data-act="consent-yes">${t.consentYes}</button><button class="btn" data-act="consent-no">${t.consentNo}</button></div></div>
+        <form class="ask"><input type="text" maxlength="200" autocomplete="off" placeholder="${t.askPh}" aria-label="${t.askLabel}"><button class="btn primary" type="submit">${t.send}</button></form>
+        <div class="chips">${t.chips.map((c, i) => `<button class="chip" data-act="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div>
+        <p class="hint priv"></p>`;
+      this.$.menu.hidden = false;
+      this.$.bot.setAttribute('aria-expanded', 'true');
+      this.renderConvo();
+      this.detectSR().then(() => this.renderPrivacy());
+      this.mood('happy', 900);
+      this.$.menu.querySelector(canMic ? '.mic' : '.ask input')?.focus();
+    }
+
+    /** Détermine comment la voix peut être transcrite : 'local' | 'downloadable' | 'remote' | 'none' */
+    async detectSR() {
+      const tk = this.talk;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return (tk.srMode = 'none');
+      try {
+        if (typeof SR.available === 'function') {
+          const st = await SR.available({ langs: [this.t.bcp], processLocally: true });
+          if (st === 'available') return (tk.srMode = 'local');
+          if (st === 'downloadable' || st === 'downloading') return (tk.srMode = 'downloadable');
+        }
+      } catch { /* API sur l'appareil absente */ }
+      return (tk.srMode = 'remote');
+    }
+
+    renderPrivacy() {
+      const el = this.$.menu.querySelector('.priv'); if (!el) return;
+      const m = this.talk.srMode, t = this.t;
+      el.textContent = m === 'none' ? t.privNone : m === 'remote' ? t.privRemote : t.privLocal;
+    }
+
+    setTalkStatus(txt) { const s = this.$.menu.querySelector('.talk-status'); if (s) s.textContent = txt; }
+
+    renderConvo() {
+      const ol = this.$.menu.querySelector('.convo'); if (!ol) return;
+      const t = this.t;
+      ol.innerHTML = this.talk.convo.map((m, i) => m.from === 'me'
+        ? `<li class="me"><span class="who">${t.you}</span>${m.text ? `<p>${esc(m.text)}</p>` : ''}${m.url ? `<audio controls preload="metadata" src="${m.url}" aria-label="${t.yourClip}"></audio>` : ''}</li>`
+        : `<li class="lumi"><span class="who">Lumi</span><p>${m.html}</p>
+            ${m.actions?.length ? `<div class="actions">${m.actions.map((a, j) => `<button class="btn${a.primary ? ' primary' : ''}" data-act="cact" data-i="${i}" data-j="${j}">${esc(a.label)}</button>`).join('')}</div>` : ''}
+            ${'speechSynthesis' in window ? `<button class="link" data-act="say" data-i="${i}">${t.listen}</button>` : ''}</li>`).join('');
+      ol.hidden = !this.talk.convo.length;
+      ol.scrollTop = ol.scrollHeight;
+    }
+
+    pushConvo(entry) {
+      const c = this.talk.convo;
+      c.push(entry);
+      while (c.length > 8) { const old = c.shift(); if (old.url) URL.revokeObjectURL(old.url); }
+      this.renderConvo();
+    }
+
+    /* ---------- enregistrement ---------- */
+    async toggleMic() {
+      if (this.talk.recording) return this.stopRec();
+      const tk = this.talk, t = this.t;
+      // Transcription en ligne : on demande d'abord l'accord (une fois par session)
+      if (tk.srMode === 'downloadable') {
+        this.setTalkStatus(t.installing);
+        try {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          tk.srMode = (await SR.install({ langs: [t.bcp], processLocally: true })) ? 'local' : 'remote';
+        } catch { tk.srMode = 'remote'; }
+        this.renderPrivacy();
+      }
+      if (tk.srMode === 'remote' && !tk.consentAsked) {
+        const c = this.$.menu.querySelector('.consent'); c.hidden = false;
+        c.querySelector('.primary').focus();
+        return;
+      }
+      this.startRec();
+    }
+
+    consent(yes) {
+      const tk = this.talk;
+      tk.consentAsked = true; tk.remoteOk = !!yes;
+      this.$.menu.querySelector('.consent').hidden = true;
+      this.renderPrivacy();
+      this.startRec();
+    }
+
+    async startRec() {
+      const tk = this.talk, t = this.t;
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { this.setTalkStatus(e && e.name === 'NotAllowedError' ? t.micDenied : t.noMic); return; }
+      tk.stream = stream; tk.chunks = []; tk.transcript = ''; tk.srError = null; tk.recording = true;
+      try {
+        tk.rec = new MediaRecorder(stream);
+        tk.rec.ondataavailable = (e) => { if (e.data.size) tk.chunks.push(e.data); };
+        tk.rec.onstop = () => this.onRecStop();
+        tk.rec.start();
+      } catch { tk.recording = false; stream.getTracks().forEach((x) => x.stop()); this.setTalkStatus(t.noMic); return; }
+
+      // Transcription (sur l'appareil, ou via le navigateur si accepté)
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR && (tk.srMode === 'local' || (tk.srMode === 'remote' && tk.remoteOk))) {
+        try {
+          const sr = new SR();
+          sr.lang = t.bcp; sr.interimResults = true; sr.continuous = false; sr.maxAlternatives = 1;
+          if (tk.srMode === 'local' && 'processLocally' in sr) sr.processLocally = true;
+          sr.onresult = (e) => {
+            tk.transcript = [...e.results].map((r) => r[0].transcript).join(' ').trim();
+            this.setTalkStatus('« ' + tk.transcript + ' »');
+          };
+          sr.onerror = (e) => { tk.srError = e.error; };
+          sr.onend = () => { if (tk.recording) this.stopRec(); };
+          sr.start(); tk.sr = sr;
+        } catch { tk.sr = null; }
+      }
+      // Indicateur de niveau sonore (local, rien n'est envoyé)
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        tk.ac = new AC(); const an = tk.ac.createAnalyser(); an.fftSize = 64;
+        tk.ac.createMediaStreamSource(stream).connect(an);
+        const data = new Uint8Array(an.frequencyBinCount), bars = [...this.$.menu.querySelectorAll('.meter i')];
+        const tick = () => {
+          if (!tk.recording) { bars.forEach((b) => (b.style.transform = '')); return; }
+          an.getByteFrequencyData(data);
+          bars.forEach((b, i) => { b.style.transform = `scaleY(${.2 + (data[i * 2 + 1] / 255) * 1.3})`; });
+          tk.raf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch { /* pas d'indicateur */ }
+
+      const mic = this.$.menu.querySelector('.mic');
+      mic?.setAttribute('aria-pressed', 'true'); mic?.setAttribute('aria-label', t.micStop);
+      this.$.menu.classList.add('rec');
+      this.setTalkStatus(t.listening);
+      this.mood('listening', 0);
+      clearTimeout(this.timers.recMax);
+      this.timers.recMax = setTimeout(() => this.stopRec(), 15000); // 15 s maximum
+      this.dispatchEvent(new CustomEvent('lumi:recording', { bubbles: true, detail: { active: true } }));
+    }
+
+    stopRec(cancel) {
+      const tk = this.talk;
+      if (!tk.recording) return;
+      tk.recording = false; tk.cancelled = !!cancel;
+      clearTimeout(this.timers.recMax);
+      cancelAnimationFrame(tk.raf);
+      try { tk.sr?.stop(); } catch { /* déjà arrêté */ }
+      try { tk.rec?.state !== 'inactive' && tk.rec.stop(); } catch { /* déjà arrêté */ }
+      tk.stream?.getTracks().forEach((x) => x.stop());
+      try { tk.ac?.close(); } catch { /* ignoré */ }
+      const mic = this.$.menu.querySelector('.mic');
+      mic?.setAttribute('aria-pressed', 'false'); mic?.setAttribute('aria-label', this.t.micStart);
+      this.$.menu.classList.remove('rec');
+      this.dispatchEvent(new CustomEvent('lumi:recording', { bubbles: true, detail: { active: false } }));
+    }
+
+    onRecStop() {
+      const tk = this.talk, t = this.t;
+      if (tk.cancelled) { tk.chunks = []; return; }
+      const blob = new Blob(tk.chunks, { type: tk.rec?.mimeType || 'audio/webm' });
+      tk.chunks = [];
+      const url = blob.size ? URL.createObjectURL(blob) : null; // reste dans la mémoire de l'onglet
+      // laisse à la reconnaissance le temps de livrer son dernier résultat
+      setTimeout(() => {
+        const text = tk.transcript;
+        this.pushConvo({ from: 'me', text, url });
+        if (text) return this.ask(text, 'voice', true);
+        const usedSR = tk.sr && (tk.srMode === 'local' || tk.remoteOk);
+        this.setTalkStatus(!usedSR ? (tk.srMode === 'none' ? t.privNone : t.clipOnly) : tk.srError === 'no-speech' || !tk.srError ? t.noSpeech : t.srFail);
+        this.mood('confused', 1800);
+        tk.sr = null;
+      }, 350);
+    }
+
+    /* ---------- compréhension (règles locales) ---------- */
+    static norm(s) {
+      return ' ' + String(s).toLowerCase()
+        .replace(/[إأآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+        .normalize('NFD').replace(/[̀-ًͯ-ٰٟـ]/g, '')
+        .replace(/['’\-_]/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    }
+
+    /* Mots-clés : alternatives latines (mots entiers) | racines arabes (sous-chaînes, pour gérer « ال » et les suffixes) */
+    static get INTENTS() {
+      return [
+        ['hide', /cache toi|disparais|masque toi|\bhide\b|go away/, /اختف|اخفي نفسك|اخفى نفسك|اخفيني/],
+        ['silence', /tais toi|\bchut\b|\bsilence\b|\bmuet\b|\bmute\b|be quiet|shut up|stop talking/, /اسكت|اصمت|صامت|صمت/],
+        ['interactive', /\binteracti(f|ve)\b|\bbavard|parle plus|talk more/, /تفاعل/],
+        ['calm', /\bcalme?\b|\bdiscrete?\b/, /هادي|هدوء|هادا/],
+        ['tour', /\bvisite\b|\btour\b|\bguided\b|\bguidee\b/, /جوله/],
+        ['error', /\berreurs?\b|\bbloquee?s?\b|marche pas|fonctionne pas|\bgris|\bdesactive|\bproblemes?\b|\berrors?\b|\bstuck\b|\bbroken\b|\bdisabled\b|\bgreyed\b|\bgrayed\b|not working|doesn t work|\bproblem/, /خطا|اخطاء|لا يعمل|ما يخدم|معطل|مشكل/],
+        ['privacy', /\bdonnees?\b|vie privee|confidentialite|\bstock|\benregistres?\b|\bgardes?\b|\bprivacy\b|\bdata\b|\bpersonal\b|\bcookies?\b/, /بيانات|خصوصي|تحفظ|تخزن/],
+        ['who', /qui es tu|t es qui|c est quoi lumi|tu es quoi|who are you|what are you|what is lumi/, /من انت|ما انت|من تكون|شكون نتي|من انتي/],
+        ['thanks', /\bmerci\b|\bthanks?\b|thank you|\bthx\b/, /شكر|مشكور/],
+        ['joke', /\bblague|\bdrole\b|\bjoke|\bfunny\b/, /نكت|اضحك/],
+        ['time', /quelle heure|\bheure\b|what time|time is it/, /الساعه|كم الوقت/],
+        ['help', /\baide\b|\baider\b|\bhelp\b|que faire|quoi faire|que puis|what can|how do|\bcomment\b/, /ساعد|مساعد|ماذا افعل|ماذا يمكن|كيف/],
+        ['greet', /\bbonjour\b|\bsalut\b|\bcoucou\b|\bbonsoir\b|\bhello\b|\bhi\b|\bhey\b/, /مرحب|السلام|اهلا|هلا/],
+      ];
+    }
+
+    intentOf(text) {
+      const n = LumiMascotte.norm(text);
+      const match = (lat, ar) => lat.test(n) || ar.test(n);
+      // section nommée explicitement (« projet », « essayer »…) ?
+      const secs = this.sections().map((s) => ({ ...s, key: LumiMascotte.norm(s.label).trim() }));
+      const section = secs.find((s) => s.key.length > 2 && n.includes(s.key))
+        || secs.find((s) => s.key.split(' ').some((w) => w.length > 4 && n.includes(' ' + w + ' ')));
+      const wantsGo = match(/\b(emmene|amene|va|aller|montre|ouvre|go to|take me|show me|open|navigate)\b/, /خذني|اذهب|انتقل|افتح|اعرض|وديني|روح/);
+      const list = LumiMascotte.INTENTS;
+      if (match(/\bca va\b|comment vas|comment allez|how are you|how s it going/, /كيف حال|لاباس|شنو اخبار|كيفك/)) return { id: 'greet' };
+      // commandes d'abord (mode, cacher, visite), puis navigation, puis le reste
+      for (const [id, lat, ar] of list.slice(0, 5)) if (match(lat, ar)) return { id };
+      if (section && (wantsGo || n.trim().split(' ').length <= 3)) return { id: 'goto', section };
+      if (wantsGo) return { id: 'goto' };
+      for (const [id, lat, ar] of list.slice(5)) if (match(lat, ar)) return { id, button: id === 'error' && match(/\b(bouton|button|gris|greyed|grayed|disabled|desactive)/, /زر|معطل/) };
+      return { id: 'unknown' };
+    }
+
+    /** Diagnostique la page : champ en erreur, bouton bloqué… */
+    diagnose(aboutButton) {
+      const t = this.t;
+      const fields = [...document.querySelectorAll('input, select, textarea')].filter((el) => this.isField(el) && !this.contains(el) && el.willValidate && el.offsetParent);
+      const bad = fields.filter((el) => !el.validity.valid);
+      const typed = (el) => el.dataset.lumiTouched || (!['checkbox', 'radio'].includes(el.type) && el.value);
+      const touched = bad.filter(typed);
+      const go = (el) => () => { el.focus(); el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); };
+      const listMissing = () => {
+        const names = bad.slice(0, 3).map((m) => `<b>${esc(labelOf(m))}</b>`);
+        if (bad.length > 3) names.push(t.more(bad.length - 3));
+        return { html: t.rageMissing(t.list(names)), mood: 'helping', actions: [{ label: t.takeMe, primary: true, run: go(bad[0]) }] };
+      };
+      if (bad.length && aboutButton) return listMissing();
+      if (touched.length) return { html: humanizeValidity(touched[0], t), mood: 'helping', actions: [{ label: t.fix, primary: true, run: go(touched[0]) }] };
+      if (bad.length) return listMissing();
+      return { html: t.rNoProblem, mood: 'thinking' };
+    }
+
+    /** API publique : poser une question à Lumi (texte), comme par la voix */
+    ask(text, via = 'text', alreadyShown = false) {
+      text = String(text || '').trim();
+      if (!text) return null;
+      const t = this.t;
+      if (!this.talkOpen) this.openTalk();
+      if (!alreadyShown) this.pushConvo({ from: 'me', text });
+      const it = this.intentOf(text);
+      const secs = this.sections();
+      let r;
+      switch (it.id) {
+        case 'greet': r = { html: t.rGreet, mood: 'happy' }; break;
+        case 'who': r = { html: t.rWho, mood: 'happy' }; break;
+        case 'thanks': r = { html: t.rThanks, mood: 'happy' }; break;
+        case 'joke': r = { html: t.rJoke, mood: 'wink' }; break;
+        case 'time': { const d = new Date(); r = { html: t.rTime(d.getHours(), String(d.getMinutes()).padStart(2, '0')), mood: 'idle' }; break; }
+        case 'privacy': r = { html: t.rPrivacy, mood: 'helping' }; break;
+        case 'help': r = { html: secs.length ? t.helpSections(secs.length, document.querySelectorAll('[data-lumi-astuce]').length) : t.helpSimple, mood: 'helping',
+          actions: secs.slice(0, 6).map((s) => ({ label: s.label, run: () => this.goTo(s.el) })) }; break;
+        case 'error': r = this.diagnose(it.button); break;
+        case 'goto': r = it.section
+          ? { html: t.rGoto(esc(it.section.label)), mood: 'helping', after: () => this.goTo(it.section.el) }
+          : { html: t.rGotoWhich, mood: 'helping', actions: secs.slice(0, 6).map((s) => ({ label: s.label, run: () => this.goTo(s.el) })) }; break;
+        case 'silence': r = { html: t.rSilence, mood: 'sleepy', after: () => this.setMode('muet') }; break;
+        case 'calm': r = { html: t.rCalm, mood: 'wink', after: () => this.setMode('discret') }; break;
+        case 'interactive': r = { html: t.rInteractive, mood: 'happy', after: () => this.setMode('bavard') }; break;
+        case 'tour': r = { html: t.rTour, mood: 'helping', after: () => setTimeout(() => this.startTour(), 900) }; break;
+        case 'hide': r = { html: t.rHide, mood: 'wink', after: () => setTimeout(() => this.hide(), 1600) }; break;
+        default: r = { html: t.rUnknown, mood: 'confused',
+          actions: t.chips.slice(0, 3).map((c) => ({ label: c, run: () => { this.ask(c); return true; } })) };
+      }
+      this.pushConvo({ from: 'lumi', html: r.html, actions: r.actions || [] });
+      this.setTalkStatus(t.talkIdle);
+      this.mood(r.mood || 'idle', 2600);
+      // On répond à voix haute à une question vocale, ou toujours si l'utilisateur l'a choisi
+      if (via === 'voice' || this.store.voice) this.speak(r.html);
+      r.after?.();
+      this.dispatchEvent(new CustomEvent('lumi:message', { bubbles: true, detail: { id: 'voix:' + it.id, prio: 'user', kind: via } }));
+      this.dispatchEvent(new CustomEvent('lumi:ask', { bubbles: true, detail: { text, via, intent: it.id } }));
+      return it.id;
+    }
+
+    /* ---------- voix de Lumi (synthèse vocale du système) ---------- */
+    speak(html) {
+      if (!('speechSynthesis' in window)) return false;
+      const text = String(html).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+      if (!text) return false;
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = this.t.bcp; u.rate = 1.02; u.pitch = 1.15;
+      const pre = this.t.bcp.slice(0, 2), voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(pre));
+      const voice = voices.find((v) => v.localService) || voices[0];
+      if (voice) u.voice = voice;
+      u.onstart = () => this.$.stage.classList.add('talking');
+      u.onend = u.onerror = () => this.$.stage.classList.remove('talking');
+      synth.speak(u);
+      this.dispatchEvent(new CustomEvent('lumi:speak', { bubbles: true, detail: { text } }));
+      return true;
+    }
+
+    setVoice(on) {
+      this.store.voice = !!on; saveStore(this.store);
+      if (!on) try { window.speechSynthesis?.cancel(); } catch { /* ignoré */ }
+      if (this.settingsOpen) { this.openSettings(); this.$.menu.querySelector('[data-act="voice"]')?.focus(); }
+      this.emitSettings();
+    }
+    get voice() { return !!this.store.voice; }
 
     /* ---------- visite guidée ---------- */
     startTour() {

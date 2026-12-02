@@ -186,6 +186,7 @@
     { k: 'sit1', force: 'rage' }, { k: 'sit2', force: 'hesit' }, { k: 'sit3', force: 'error' },
     { k: 'sit4', force: 'struggle' }, { k: 'sit5', force: 'perdu' }, { k: 'sit6', force: 'offline' },
     { k: 'sit7', force: 'retour' }, { k: 'sit8', force: 'dodo' }, { k: 'sit9', force: 'guide' },
+    { k: 'sit10', force: 'talk' },
   ];
   function renderSits() {
     $('#sits tbody').innerHTML = SITS.map((s, i) => `<tr>
@@ -249,6 +250,7 @@
     if (f === 'retour') { lumi.leftAt = Date.now() - 120000; lumi.lastFormField = lumi.lastFormField || $('#email'); document.dispatchEvent(new Event('visibilitychange')); }
     if (f === 'dodo') { lumi.sleepGrace = Date.now() + 2500; lumi.mood('sleepy', 0); }
     if (f === 'guide') lumi.helpHere();
+    if (f === 'talk') { lumi.openTalk(); setTimeout(() => lumi.ask(t('sit10.demo')), 500); }
   });
 
   /* Contrôle : synchronisé dans les deux sens avec les réglages de Lumi */
@@ -257,6 +259,8 @@
     $$('#modeSeg [role="radio"]').forEach((r) => { const on = r.dataset.mode === lumi.mode; r.setAttribute('aria-checked', String(on)); r.tabIndex = on ? 0 : -1; });
     $('#modeHint').textContent = t('c.modeHint.' + lumi.mode);
     $('#animSwitch').setAttribute('aria-checked', String(lumi.anim));
+    $('#voiceSwitch').setAttribute('aria-checked', String(lumi.voice));
+    $('#voiceSwitch').disabled = !('speechSynthesis' in window);
     $('#visBtn').textContent = t(lumi.masked ? 'c.show' : 'c.hide');
     root.classList.toggle('no-motion', !lumi.anim);
     renderPending();
@@ -281,6 +285,8 @@
   $('#animSwitch').addEventListener('click', () => { const lumi = L(); lumi.setAnim(!lumi.anim); });
   $('#visBtn').addEventListener('click', () => { const lumi = L(); if (lumi.masked) lumi.show(); else lumi.hide(); });
   $('#recenterBtn').addEventListener('click', () => L()?.recenter());
+  $('#voiceSwitch').addEventListener('click', () => { const lumi = L(); lumi.setVoice(!lumi.voice); });
+  $('#talkBtn').addEventListener('click', () => { const lumi = L(); if (lumi.masked) lumi.show(); lumi.openTalk(); });
   $('#tourBtn2').addEventListener('click', () => L()?.startTour());
   renderers.push(renderControls);
   setInterval(renderPending, 1000);

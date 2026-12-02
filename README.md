@@ -36,6 +36,7 @@ Elle **comprend le contexte** de la page, n'intervient **que lorsque l'utilisate
 | 7 | Retour d'absence | Onglet quitté > 1 min | Propose de reprendre au champ en cours |
 | 8 | Inactivité | 45 s sans action | S'endort sans un mot |
 | 9 | Besoin de repères | Survol prolongé (`data-lumi-astuce`), menu « Que puis-je faire ici ? » | Explique la fonction, liste les sections, visite guidée |
+| 10 | Question vocale ou écrite | Message vocal 🎙️ ou question tapée dans « Parler à Lumi » | Comprend l'intention et répond à l'écrit **et à voix haute** |
 
 **Décision** : chaque message a une priorité (`low`, `normal`, `high`, `user`). Selon le mode :
 
@@ -44,6 +45,20 @@ Elle **comprend le contexte** de la page, n'intervient **que lorsque l'utilisate
 - **Interactif** — astuces au survol et encouragements, 9 s minimum entre deux conseils.
 
 Règle d'or : **tant que l'utilisateur tape, les conseils non urgents attendent une pause de 2,5 s** (seuls erreurs et blocages passent). Un message moins important n'en coupe jamais un plus important, et Lumi ne déplace jamais le focus d'elle-même.
+
+## 🎙️ Parler à Lumi (voix)
+
+Dans le menu de Lumi, **« Parler à Lumi »** : on enregistre un **message vocal** (ou on écrit sa question), Lumi le comprend et **répond à voix haute**.
+
+- **Ce qu'elle comprend** (règles locales, FR / EN / AR, sans IA) : aide sur la page, « pourquoi le bouton est grisé ? » (elle analyse le formulaire),
+  « emmène-moi à… » (navigation), silence / calme / interactif, « cache-toi », visite guidée, vie privée, salutations, remerciements, heure, une blague.
+- **Le message vocal** reste dans la mémoire de l'onglet (lecteur audio dans la conversation), il n'est **jamais sauvegardé ni envoyé par Lumi**.
+- **Transcription** : sur l'appareil quand le navigateur le permet (API Web Speech `processLocally`). Sinon, Lumi **demande l'accord** avant que le navigateur
+  n'utilise son propre service de reconnaissance, et propose « Enregistrer sans transcription ». Sans reconnaissance (ex. Firefox), le clip reste écoutable et on peut écrire.
+- **Voix de Lumi** : synthèse vocale du système (voix locale privilégiée). Elle répond à voix haute aux questions vocales ; le réglage
+  « Lire mes messages à voix haute » (désactivé par défaut) étend la voix à tous ses messages.
+- Pendant une conversation, aucun message de contexte ne l'interrompt (ils attendent dans la pastille). Bouche animée quand elle parle, posture d'écoute quand elle enregistre.
+- API : `Lumi.openTalk()`, `Lumi.ask('…')`, `Lumi.speak('…')`, `Lumi.setVoice(true)` · événements `lumi:ask`, `lumi:speak`, `lumi:recording`.
 
 ## 🌍 Trois langues
 
@@ -55,9 +70,11 @@ Règle d'or : **tant que l'utilisateur tape, les conseils non urgents attendent 
 ## 🔒 Vie privée — vérifiable
 
 - `lumi.js` ne contient **aucun appel réseau** ; les polices sont **hébergées avec le site** (aucune ressource tierce). La page affiche en direct le nombre de requêtes fetch/XHR/beacon : **0**.
+- Seule exception, **au choix de l'utilisateur et après accord** : la transcription de la voix par le service du navigateur quand elle n'est pas possible sur l'appareil.
+- Les messages vocaux restent en mémoire le temps de la conversation, jamais enregistrés.
 - Lumi lit la **validité** et la **longueur** des champs, jamais leur contenu ; rien du formulaire n'est stocké.
 - Seules ces clés sont écrites en `localStorage`, affichées en clair dans la page et effaçables d'un clic :
-  - `lumi:v1` — mode, animations, masquage, position, messages bannis, astuces vues, nombre de visites
+  - `lumi:v1` — mode, animations, voix, masquage, position, messages bannis, astuces vues, nombre de visites
   - `lumi-site-theme`, `lumi-site-lang` — thème et langue du site
 
 ## ♿ Accessibilité
@@ -118,7 +135,7 @@ tools/build-standalone.py  Régénère le fichier autonome
 
 ## ✅ Tests réalisés
 
-Parcours automatisé (Playwright) — **75/75** vérifications, **0 erreur JavaScript**, sur le site et le fichier autonome :
+Parcours automatisé (Playwright) — **75/75** vérifications sur le site et le fichier autonome, plus **72/72** pour la voix (micro factice, reconnaissance simulée : enregistrement, transcription sur l'appareil, réponse vocale dans la bonne langue, consentement, refus, navigateur sans reconnaissance, micro refusé, 32 phrases FR/EN/AR), **0 erreur JavaScript** :
 les 9 scénarios (depuis le tableau et la console), différé pendant la frappe, champ réécrit, clics sur bouton grisé,
 3 modes synchronisés dans les deux sens, animations, masquer/rappeler (bouton et `Alt + L`), glisser-déposer et replacer,
 missions, journal, envoi du formulaire, visite guidée (6 étapes), compteur réseau, stockage affiché et effacé, copie,
@@ -132,5 +149,6 @@ mouvement réduit. Poids total de la page : ~350 Ko polices comprises.
 3. **Fonctionnement** : bouton « Tester » sur « Clics de frustration », puis « Formulaire difficile ».
 4. **Essayer** : taper vite dans un champ → le journal montre « conseil différé ». Passer en **Silence**, provoquer une erreur → pastille.
 5. Cliquer « Pourquoi ce message ? », puis `Alt + L` pour masquer et le bouton « Afficher Lumi » pour la rappeler.
-6. Changer de langue → **العربية** : tout bascule en RTL, Lumi parle arabe.
-7. **Confiance** : 0 requête réseau, stockage visible, « Effacer mes données ».
+6. Menu de Lumi → **Parler à Lumi** → 🎙️ « Pourquoi le bouton est grisé ? » : elle répond à voix haute et propose « M'y emmener ».
+7. Changer de langue → **العربية** : tout bascule en RTL, Lumi parle arabe (« خذني إلى المشروع »).
+8. **Confiance** : 0 requête réseau, stockage visible, « Effacer mes données ».
