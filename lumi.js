@@ -2,14 +2,18 @@
  * Lumi — mascotte d'interface contextuelle
  * Défi CESI Arras · Nuit de l'Info 2026 « Réinventer la mascotte de l'interface »
  *
- * Web Component autonome, sans dépendance, sans IA, sans tracking.
+ * Web Component autonome, sans dépendance, sans IA, sans requête réseau.
  * Intégration : <script src="lumi.js" defer></script>  →  <lumi-mascotte></lumi-mascotte>
  *
  * Principes :
  *  1. Utile    : n'intervient que sur des signaux concrets (erreur, hésitation, blocage, perte).
- *  2. Discret  : limiteur de fréquence, 3 niveaux de bavardage, jamais de vol de focus.
+ *  2. Discret  : limiteur de fréquence, 3 modes, jamais d'interruption pendant la frappe, jamais de vol de focus.
  *  3. Contrôle : chaque message dit POURQUOI il apparaît, peut être banni, la mascotte se cache / se déplace.
- *  4. Inclusif : clavier, lecteurs d'écran (aria-live), prefers-reduced-motion, thème sombre.
+ *  4. Inclusif : clavier, lecteurs d'écran (aria-live), prefers-reduced-motion, FR / EN / AR (RTL).
+ *
+ * Données : seules les préférences ci-dessous sont gardées, en localStorage, sous la clé « lumi:v1 » :
+ *   mode, animations, masquée, position, messages bannis, astuces déjà vues, nombre de visites.
+ *   Le contenu des champs de formulaire n'est jamais lu pour être stocké ni transmis.
  */
 (() => {
   'use strict';
@@ -24,15 +28,15 @@
   const saveStore = (s) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* ignoré */ } };
 
   /* ------------------------------------------------------------------ */
-  /*  Réglages                                                          */
+  /*  Modes : gap = délai minimal entre deux interventions spontanées   */
   /* ------------------------------------------------------------------ */
-  // gap = délai minimal entre deux interventions spontanées
   const MODES = {
-    muet:    { label: 'Muet',    desc: 'Je ne parle que si tu me cliques. Les conseils attendent dans une pastille.', gap: Infinity, minPrio: 3 },
-    discret: { label: 'Discret', desc: 'Seulement quand tu sembles bloqué·e. Recommandé.',                          gap: 45000,    minPrio: 1 },
-    bavard:  { label: 'Bavard',  desc: 'Astuces, encouragements et petites blagues.',                              gap: 9000,     minPrio: 0 },
+    muet:    { gap: Infinity, minPrio: 3 },   // Silence
+    discret: { gap: 45000,    minPrio: 1 },   // Calme (défaut)
+    bavard:  { gap: 9000,     minPrio: 0 },   // Interactif
   };
   const PRIO = { low: 0, normal: 1, high: 2, user: 3 };
+  const TYPING_PAUSE = 2500; // ms sans frappe avant qu'un conseil non urgent puisse s'afficher
 
   const MOUTHS = {
     idle:      'M52 78 Q60 83 68 78',
@@ -50,28 +54,264 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  /* ------------------------------------------------------------------ */
+  /*  Textes : français (défaut), anglais, arabe                        */
+  /*  La langue suit <html lang> (ou l'attribut lang de la balise).     */
+  /* ------------------------------------------------------------------ */
+  const I18N = {
+    fr: {
+      q: (s) => `« ${s} »`,
+      list: (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]),
+      more: (n) => `${n} autre${n > 1 ? 's' : ''}`,
+      modes: {
+        muet: ['Silence', 'Je ne parle que si tu me cliques. Les conseils attendent dans une pastille.'],
+        discret: ['Calme', 'Seulement quand tu sembles bloqué·e. Recommandé.'],
+        bavard: ['Interactif', 'En plus : astuces au survol, encouragements et petits clins d\'œil.'],
+      },
+      assistant: 'Assistante Lumi',
+      bot: 'Lumi, ton assistante. Ouvrir le menu',
+      botPending: (n) => `Lumi, ton assistante. ${n} conseil${n > 1 ? 's' : ''} en attente. Ouvrir`,
+      close: 'Fermer (Échap)', menuLabel: 'Menu de Lumi',
+      tag: { high: 'important', normal: 'conseil', low: 'astuce', pending: 'en attente', bravo: 'bravo' },
+      why: 'Pourquoi ce message ?', whyPrefix: 'Pourquoi je te parle :', ban: 'Ne plus me le dire',
+      banned: 'C\'est noté, je ne te le redirai plus. 🤐',
+      mHelp: ['Que puis-je faire ici ?', 'Les sections et actions de cette page'],
+      mTour: ['Visite guidée', 'Je te montre l\'essentiel en 1 minute'],
+      mSettings: ['Réglages', 'Silence, calme ou interactif'],
+      mHide: ['Me cacher', 'Un petit bouton permet de me rappeler'],
+      modeTag: (m) => `mode ${m.toLowerCase()}`,
+      sTitle: 'Réglages', sLevel: 'Niveau d\'intervention', sAnim: 'Animations', sBanned: (n) => `Messages masqués : ${n}`,
+      sReset: 'Tout réinitialiser', sPos: 'Position', sPosHint: 'glisser ou flèches', sRecenter: 'Replacer',
+      sPrivacy: '🔒 Réglages gardés dans ce navigateur uniquement. Lumi n\'envoie rien sur le réseau.',
+      resetDone: 'Mémoire effacée, position réinitialisée. On repart à zéro ! ✨',
+      recentered: 'Je reprends ma place habituelle. 😊',
+      modeOn: (m) => `Mode ${m} activé`,
+      hiddenAnnounce: 'Lumi est masquée. Utilise le bouton « Afficher Lumi » ou Alt + L pour la rappeler.',
+      revive: 'Afficher Lumi', back: 'Me revoilà ! 👋',
+      welcome: 'Salut, moi c\'est <b>Lumi</b> ! ✨ Je reste dans mon coin et je n\'interviens que si tu sembles bloqué·e. Tu peux me déplacer, me faire taire ou me cacher à tout moment.',
+      wTour: 'Visite guidée', wSettings: 'Réglages', wOk: 'Compris !',
+      prev: 'Précédent', next: 'Suivant', done: 'Terminer ✓', skip: 'Passer',
+      tourEnd: 'Et voilà ! Je retourne dans mon coin. Clique-moi si besoin. 😊',
+      helpSections: (n, t) => `Cette page contient <b>${n} sections</b>${t ? ` et ${t} astuces cachées (survole les éléments marqués 💡)` : ''}. Où veux-tu aller ?`,
+      helpSimple: 'Cette page est simple : parcours-la tranquillement, je surveille les embûches. 😉',
+      party: '🎶 Mode fête activé ! Tu connais les classiques, toi. 🕹️',
+      eRequired: (l) => `Le champ ${l} est obligatoire.`,
+      eEmailAt: 'Il manque l\'arobase « @ » dans ton adresse e-mail.',
+      eEmailDomain: 'L\'adresse e-mail semble incomplète : il manque peut-être le domaine (ex. « @exemple.fr »).',
+      eUrl: (l) => `${l} doit commencer par https://`,
+      eShort: (l, min, n) => `${l} doit contenir au moins ${min} caractères (tu en as ${n}).`,
+      eLong: (l, max) => `${l} est limité à ${max} caractères.`,
+      eMin: (l, v) => `La valeur minimale pour ${l} est ${v}.`,
+      eMax: (l, v) => `La valeur maximale pour ${l} est ${v}.`,
+      ePattern: (l) => `Le format de ${l} n'est pas reconnu.`,
+      eGeneric: (l) => `${l} contient une erreur.`,
+      fix: 'Corriger', errReason: (l) => `La valeur saisie dans ${l} ne respecte pas le format attendu.`,
+      struggle: (l, n, msg, ex) => `${l} te résiste un peu (${n}e essai), on y va pas à pas. ${msg}${ex ? ` Exemple valide : <b>${ex}</b>.` : ''}`,
+      struggleReason: (l, n) => `${l} a été refusé ${n} fois. Je donne plus de détails qu'au premier essai.`,
+      rewrite: (l, a) => `Tu as effacé ${l} plusieurs fois. ${a || 'Prends ton temps : je te dirai tout de suite si le format ne va pas.'}`,
+      rewriteReason: 'Le champ a été vidé puis réécrit plusieurs fois.',
+      invalidMany: (n, names) => `Presque ! <b>${n} champs</b> sont à revoir : ${names}.`,
+      goFirst: 'Aller au premier', invalidReason: 'Le formulaire a été envoyé avec des champs invalides.',
+      submitOk: 'C\'est envoyé ! 🎉 Bien joué.', submitReason: 'Le formulaire a été validé.',
+      aide: (l, a) => `Un coup de main pour ${l} ? ${a}`,
+      aideReason: (s) => `Ton curseur est dans ce champ depuis plus de ${s} s sans avancer.`,
+      aideGen: (l) => `Tu hésites sur ${l} ? Pas de pression : passe au champ suivant avec <span class="kbd">Tab</span> et reviens plus tard.`,
+      aideGenReason: 'Le champ est vide depuis un moment alors qu\'il a le focus.',
+      rageMissing: (names) => `Ce bouton est grisé car il manque encore : ${names}.`,
+      takeMe: 'M\'y emmener', rageDisabledReason: 'Le bouton est désactivé tant que le formulaire est incomplet.',
+      rageDisabled: 'Ce bouton est désactivé pour le moment. Il s\'activera dès que les conditions seront réunies.',
+      rageSlow: 'Ça ne réagit pas comme prévu ? 🤔 Le chargement prend peut-être un peu de temps : un seul clic suffit, je surveille.',
+      rageDead: 'Cette zone n\'est pas cliquable. 🙂 Tu cherches quelque chose ? Je peux te montrer ce qu\'on peut faire ici.',
+      whatHere: 'Que puis-je faire ici ?', rageReason: 'Tu as cliqué plusieurs fois très vite au même endroit.',
+      lost: 'Tu sembles chercher quelque chose. Je t\'emmène directement à une section ?',
+      lostReason: 'Tu as fait plusieurs allers-retours rapides dans la page.',
+      tipReason: 'Tu survoles cet élément depuis un moment : il cache une fonctionnalité utile.',
+      copied: 'Copié dans le presse-papiers ✓', copiedReason: 'Tu viens de copier du texte.',
+      offline: 'Oups, la connexion vient de sauter. 📡 Pas de panique : <b>ce que tu as saisi reste dans la page</b>, n\'actualise pas.',
+      offlineReason: 'Le navigateur signale une perte de connexion réseau.',
+      online: 'Connexion rétablie ! Tu peux reprendre là où tu en étais.', onlineReason: 'Le navigateur signale le retour du réseau.',
+      backField: (l) => `Re-bonjour ! 👋 Tu remplissais ${l}. On reprend ?`, hello: 'Re-bonjour ! 👋', resume: 'Reprendre',
+      backReason: 'Tu as quitté cet onglet plus d\'une minute.',
+      night: (h, m) => `Il est ${h}h${m}… 🌙 Pense à boire un verre d'eau, la nuit est encore longue !`,
+      nightReason: 'Il est tard et tu es actif·ve depuis un moment.',
+    },
+    en: {
+      q: (s) => `“${s}”`,
+      list: (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]),
+      more: (n) => `${n} more`,
+      modes: {
+        muet: ['Silent', 'I only speak when you click me. Tips wait in a small badge.'],
+        discret: ['Calm', 'Only when you seem stuck. Recommended.'],
+        bavard: ['Interactive', 'Plus: hover tips, encouragement and a few friendly winks.'],
+      },
+      assistant: 'Lumi assistant',
+      bot: 'Lumi, your assistant. Open the menu',
+      botPending: (n) => `Lumi, your assistant. ${n} tip${n > 1 ? 's' : ''} waiting. Open`,
+      close: 'Close (Esc)', menuLabel: 'Lumi menu',
+      tag: { high: 'important', normal: 'tip', low: 'hint', pending: 'waiting', bravo: 'well done' },
+      why: 'Why am I seeing this?', whyPrefix: 'Why I\'m talking to you:', ban: 'Don\'t tell me again',
+      banned: 'Got it, I won\'t say that again. 🤐',
+      mHelp: ['What can I do here?', 'Sections and actions on this page'],
+      mTour: ['Guided tour', 'The essentials in one minute'],
+      mSettings: ['Settings', 'Silent, calm or interactive'],
+      mHide: ['Hide me', 'A small button lets you call me back'],
+      modeTag: (m) => `${m.toLowerCase()} mode`,
+      sTitle: 'Settings', sLevel: 'How often I step in', sAnim: 'Animations', sBanned: (n) => `Muted messages: ${n}`,
+      sReset: 'Reset everything', sPos: 'Position', sPosHint: 'drag or arrow keys', sRecenter: 'Reset',
+      sPrivacy: '🔒 Settings stay in this browser only. Lumi sends nothing over the network.',
+      resetDone: 'Memory cleared, position reset. Fresh start! ✨',
+      recentered: 'Back to my usual spot. 😊',
+      modeOn: (m) => `${m} mode on`,
+      hiddenAnnounce: 'Lumi is hidden. Use the “Show Lumi” button or Alt + L to bring her back.',
+      revive: 'Show Lumi', back: 'I\'m back! 👋',
+      welcome: 'Hi, I\'m <b>Lumi</b>! ✨ I stay in my corner and only step in when you seem stuck. You can move me, mute me or hide me at any time.',
+      wTour: 'Guided tour', wSettings: 'Settings', wOk: 'Got it!',
+      prev: 'Previous', next: 'Next', done: 'Finish ✓', skip: 'Skip',
+      tourEnd: 'That\'s it! Back to my corner. Click me if you need me. 😊',
+      helpSections: (n, t) => `This page has <b>${n} sections</b>${t ? ` and ${t} hidden hints (hover the 💡 items)` : ''}. Where would you like to go?`,
+      helpSimple: 'This page is simple: take your time, I\'ll watch out for pitfalls. 😉',
+      party: '🎶 Party mode on! You know your classics. 🕹️',
+      eRequired: (l) => `The ${l} field is required.`,
+      eEmailAt: 'Your email address is missing the “@” sign.',
+      eEmailDomain: 'The email address looks incomplete: the domain may be missing (e.g. “@example.com”).',
+      eUrl: (l) => `${l} must start with https://`,
+      eShort: (l, min, n) => `${l} needs at least ${min} characters (you have ${n}).`,
+      eLong: (l, max) => `${l} is limited to ${max} characters.`,
+      eMin: (l, v) => `The minimum value for ${l} is ${v}.`,
+      eMax: (l, v) => `The maximum value for ${l} is ${v}.`,
+      ePattern: (l) => `The format of ${l} isn't recognised.`,
+      eGeneric: (l) => `${l} contains an error.`,
+      fix: 'Fix it', errReason: (l) => `The value entered in ${l} doesn't match the expected format.`,
+      struggle: (l, n, msg, ex) => `${l} is being stubborn (attempt ${n}), let's go step by step. ${msg}${ex ? ` A valid example: <b>${ex}</b>.` : ''}`,
+      struggleReason: (l, n) => `${l} was rejected ${n} times, so I'm giving more detail than the first time.`,
+      rewrite: (l, a) => `You've cleared ${l} several times. ${a || 'Take your time: I\'ll tell you right away if the format is off.'}`,
+      rewriteReason: 'The field was emptied and retyped several times.',
+      invalidMany: (n, names) => `Almost! <b>${n} fields</b> need another look: ${names}.`,
+      goFirst: 'Go to the first one', invalidReason: 'The form was submitted with invalid fields.',
+      submitOk: 'Sent! 🎉 Well done.', submitReason: 'The form passed validation.',
+      aide: (l, a) => `Need a hand with ${l}? ${a}`,
+      aideReason: (s) => `Your cursor has been in this field for more than ${s} s without progress.`,
+      aideGen: (l) => `Unsure about ${l}? No pressure: move on with <span class="kbd">Tab</span> and come back later.`,
+      aideGenReason: 'The field has been empty and focused for a while.',
+      rageMissing: (names) => `This button is greyed out because these are still missing: ${names}.`,
+      takeMe: 'Take me there', rageDisabledReason: 'The button stays disabled until the form is complete.',
+      rageDisabled: 'This button is disabled for now. It will turn on as soon as the conditions are met.',
+      rageSlow: 'Not responding as expected? 🤔 It may still be loading: one click is enough, I\'m keeping an eye on it.',
+      rageDead: 'This area isn\'t clickable. 🙂 Looking for something? I can show you what you can do here.',
+      whatHere: 'What can I do here?', rageReason: 'You clicked several times very quickly in the same spot.',
+      lost: 'Looks like you\'re searching for something. Shall I take you straight to a section?',
+      lostReason: 'You scrolled back and forth quickly several times.',
+      tipReason: 'You\'ve been hovering this item for a while: it hides a useful feature.',
+      copied: 'Copied to clipboard ✓', copiedReason: 'You just copied some text.',
+      offline: 'Oops, the connection just dropped. 📡 Don\'t worry: <b>what you typed is still on the page</b>, don\'t refresh.',
+      offlineReason: 'The browser reports that the network connection was lost.',
+      online: 'Back online! You can pick up where you left off.', onlineReason: 'The browser reports that the network is back.',
+      backField: (l) => `Welcome back! 👋 You were filling in ${l}. Shall we continue?`, hello: 'Welcome back! 👋', resume: 'Continue',
+      backReason: 'You left this tab for more than a minute.',
+      night: (h, m) => `It's ${h}:${m}… 🌙 Remember to drink some water, the night is still young!`,
+      nightReason: 'It\'s late and you\'ve been active for a while.',
+    },
+    ar: {
+      q: (s) => `«${s}»`,
+      list: (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join('، ') + ' و' + a[a.length - 1]),
+      more: (n) => `${n} ${n > 2 && n < 11 ? 'حقول أخرى' : 'حقل آخر'}`,
+      modes: {
+        muet: ['صامت', 'لا أتكلم إلا إذا نقرت عليّ. تنتظر النصائح في شارة صغيرة.'],
+        discret: ['هادئ', 'أتدخل فقط عندما يبدو أنك متعثر. الوضع الموصى به.'],
+        bavard: ['تفاعلي', 'إضافةً إلى ذلك: تلميحات عند التمرير، وتشجيع، ولمسات لطيفة.'],
+      },
+      assistant: 'المساعدة لومي',
+      bot: 'لومي، مساعدتك. افتح القائمة',
+      botPending: (n) => `لومي، مساعدتك. ${n} ${n > 1 ? 'نصائح' : 'نصيحة'} في الانتظار. افتح`,
+      close: 'إغلاق (Esc)', menuLabel: 'قائمة لومي',
+      tag: { high: 'مهم', normal: 'نصيحة', low: 'تلميح', pending: 'في الانتظار', bravo: 'أحسنت' },
+      why: 'لماذا هذه الرسالة؟', whyPrefix: 'لماذا أتحدث إليك:', ban: 'لا تذكّرني بهذا مجدداً',
+      banned: 'حسناً، لن أكرر ذلك. 🤐',
+      mHelp: ['ماذا يمكنني أن أفعل هنا؟', 'أقسام هذه الصفحة وإجراءاتها'],
+      mTour: ['جولة إرشادية', 'أريك الأساسيات في دقيقة'],
+      mSettings: ['الإعدادات', 'صامت أو هادئ أو تفاعلي'],
+      mHide: ['إخفائي', 'زر صغير يتيح لك استدعائي'],
+      modeTag: (m) => `الوضع ${m}`,
+      sTitle: 'الإعدادات', sLevel: 'مستوى التدخل', sAnim: 'الحركات', sBanned: (n) => `الرسائل المحجوبة: ${n}`,
+      sReset: 'إعادة ضبط الكل', sPos: 'الموضع', sPosHint: 'بالسحب أو بالأسهم', sRecenter: 'إعادة',
+      sPrivacy: '🔒 تُحفظ الإعدادات في هذا المتصفح فقط. لا ترسل لومي أي شيء عبر الشبكة.',
+      resetDone: 'مُسحت الذاكرة وأُعيد الموضع. لنبدأ من جديد! ✨',
+      recentered: 'عدت إلى مكاني المعتاد. 😊',
+      modeOn: (m) => `تم تفعيل الوضع ${m}`,
+      hiddenAnnounce: 'لومي مخفية. استخدم زر «إظهار لومي» أو Alt + L لاستدعائها.',
+      revive: 'إظهار لومي', back: 'ها قد عدت! 👋',
+      welcome: 'مرحباً، أنا <b>لومي</b>! ✨ أبقى في زاويتي ولا أتدخل إلا إذا بدا أنك متعثر. يمكنك تحريكي أو إسكاتي أو إخفائي في أي وقت.',
+      wTour: 'جولة إرشادية', wSettings: 'الإعدادات', wOk: 'فهمت!',
+      prev: 'السابق', next: 'التالي', done: 'إنهاء ✓', skip: 'تخطٍّ',
+      tourEnd: 'هذا كل شيء! أعود إلى زاويتي. انقر عليّ متى احتجت. 😊',
+      helpSections: (n, t) => `تحتوي هذه الصفحة على <b>${n} أقسام</b>${t ? ` و${t} تلميحات مخفية (مرّر المؤشر فوق العناصر المميزة بـ 💡)` : ''}. إلى أين تريد الذهاب؟`,
+      helpSimple: 'هذه الصفحة بسيطة: تصفحها بهدوء، وأنا أراقب العقبات. 😉',
+      party: '🎶 وضع الاحتفال مفعّل! يبدو أنك تعرف الكلاسيكيات. 🕹️',
+      eRequired: (l) => `الحقل ${l} إلزامي.`,
+      eEmailAt: 'ينقص بريدَك الإلكتروني الرمز «@».',
+      eEmailDomain: 'يبدو البريد الإلكتروني ناقصاً: ربما ينقصه اسم النطاق (مثل «@example.com»).',
+      eUrl: (l) => `يجب أن يبدأ ${l} بـ https://`,
+      eShort: (l, min, n) => `يجب أن يحتوي ${l} على ${min} أحرف على الأقل (لديك ${n}).`,
+      eLong: (l, max) => `الحد الأقصى لـ ${l} هو ${max} حرفاً.`,
+      eMin: (l, v) => `أصغر قيمة مقبولة لـ ${l} هي ${v}.`,
+      eMax: (l, v) => `أكبر قيمة مقبولة لـ ${l} هي ${v}.`,
+      ePattern: (l) => `صيغة ${l} غير معروفة.`,
+      eGeneric: (l) => `يحتوي ${l} على خطأ.`,
+      fix: 'تصحيح', errReason: (l) => `القيمة المُدخلة في ${l} لا تطابق الصيغة المطلوبة.`,
+      struggle: (l, n, msg, ex) => `يبدو أن ${l} صعب قليلاً (المحاولة ${n})، لنمضِ خطوة بخطوة. ${msg}${ex ? ` مثال صحيح: <b>${ex}</b>.` : ''}`,
+      struggleReason: (l, n) => `رُفض ${l} ${n} مرات، لذا أقدم تفاصيل أكثر من المرة الأولى.`,
+      rewrite: (l, a) => `مسحتَ ${l} عدة مرات. ${a || 'خذ وقتك: سأخبرك فوراً إن لم تكن الصيغة صحيحة.'}`,
+      rewriteReason: 'أُفرغ الحقل ثم أُعيدت كتابته عدة مرات.',
+      invalidMany: (n, names) => `اقتربت! <b>${n} حقول</b> تحتاج إلى مراجعة: ${names}.`,
+      goFirst: 'الانتقال إلى الأول', invalidReason: 'أُرسل النموذج وفيه حقول غير صحيحة.',
+      submitOk: 'تم الإرسال! 🎉 أحسنت.', submitReason: 'اجتاز النموذج التحقق.',
+      aide: (l, a) => `هل تحتاج مساعدة في ${l}؟ ${a}`,
+      aideReason: (s) => `مؤشرك في هذا الحقل منذ أكثر من ${s} ثوانٍ دون تقدم.`,
+      aideGen: (l) => `مترددٌ في ${l}؟ لا بأس: انتقل إلى الحقل التالي بـ <span class="kbd">Tab</span> وعُد لاحقاً.`,
+      aideGenReason: 'الحقل فارغ ومحدد منذ مدة.',
+      rageMissing: (names) => `هذا الزر معطّل لأنه ما زال ينقص: ${names}.`,
+      takeMe: 'خذني إليه', rageDisabledReason: 'يبقى الزر معطلاً حتى يكتمل النموذج.',
+      rageDisabled: 'هذا الزر معطّل حالياً، وسيُفعَّل بمجرد استيفاء الشروط.',
+      rageSlow: 'لا يستجيب كما توقعت؟ 🤔 ربما ما زال التحميل جارياً: نقرة واحدة تكفي، وأنا أراقب.',
+      rageDead: 'هذه المنطقة غير قابلة للنقر. 🙂 هل تبحث عن شيء؟ يمكنني أن أريك ما يمكنك فعله هنا.',
+      whatHere: 'ماذا يمكنني أن أفعل هنا؟', rageReason: 'نقرتَ عدة مرات بسرعة في المكان نفسه.',
+      lost: 'يبدو أنك تبحث عن شيء ما. هل آخذك مباشرة إلى أحد الأقسام؟',
+      lostReason: 'تنقلتَ صعوداً ونزولاً بسرعة عدة مرات.',
+      tipReason: 'تمرر المؤشر فوق هذا العنصر منذ مدة: إنه يخفي ميزة مفيدة.',
+      copied: 'نُسخ إلى الحافظة ✓', copiedReason: 'نسختَ نصاً للتو.',
+      offline: 'عذراً، انقطع الاتصال للتو. 📡 لا تقلق: <b>ما كتبته ما زال في الصفحة</b>، لا تُعد تحميلها.',
+      offlineReason: 'أبلغ المتصفح عن انقطاع الاتصال بالشبكة.',
+      online: 'عاد الاتصال! يمكنك المتابعة من حيث توقفت.', onlineReason: 'أبلغ المتصفح عن عودة الشبكة.',
+      backField: (l) => `أهلاً بعودتك! 👋 كنت تملأ ${l}. هل نتابع؟`, hello: 'أهلاً بعودتك! 👋', resume: 'متابعة',
+      backReason: 'غادرتَ هذا التبويب أكثر من دقيقة.',
+      night: (h, m) => `الساعة ${h}:${m}… 🌙 لا تنسَ شرب الماء، فالليل ما زال طويلاً!`,
+      nightReason: 'الوقت متأخر وأنت نشط منذ مدة.',
+    },
+  };
+  const langOf = (el) => {
+    const l = ((el && el.getAttribute('lang')) || document.documentElement.lang || 'fr').slice(0, 2).toLowerCase();
+    return I18N[l] ? l : 'fr';
+  };
+
   /** Libellé lisible d'un champ de formulaire */
   function labelOf(el) {
     if (el.labels && el.labels[0]) return el.labels[0].textContent.replace(/[*:]/g, '').trim();
-    return el.getAttribute('aria-label') || el.placeholder || el.name || 'ce champ';
+    return el.getAttribute('aria-label') || el.placeholder || el.name || '…';
   }
 
-  /** Transforme une erreur de validation HTML5 en phrase humaine */
-  function humanizeValidity(el) {
+  /** Transforme une erreur de validation HTML5 en phrase humaine, dans la langue courante */
+  function humanizeValidity(el, t) {
     if (el.dataset.lumiErreur) return el.dataset.lumiErreur;
-    const v = el.validity, l = labelOf(el);
-    if (v.valueMissing) return `Le champ « ${l} » est obligatoire.`;
-    if (v.typeMismatch && el.type === 'email') {
-      if (!el.value.includes('@')) return `Il manque l'arobase « @ » dans ton adresse e-mail.`;
-      return `L'adresse e-mail semble incomplète : il manque peut-être le domaine (ex. « @exemple.fr »).`;
-    }
-    if (v.typeMismatch && el.type === 'url') return `« ${l} » doit commencer par https://`;
-    if (v.tooShort) return `« ${l} » doit contenir au moins ${el.minLength} caractères (tu en as ${el.value.length}).`;
-    if (v.tooLong) return `« ${l} » est limité à ${el.maxLength} caractères.`;
-    if (v.rangeUnderflow) return `La valeur minimale pour « ${l} » est ${el.min}.`;
-    if (v.rangeOverflow) return `La valeur maximale pour « ${l} » est ${el.max}.`;
-    if (v.patternMismatch) return el.title || `Le format de « ${l} » n'est pas reconnu.`;
-    return el.validationMessage || `« ${l} » contient une erreur.`;
+    const v = el.validity, l = t.q(esc(labelOf(el)));
+    if (v.valueMissing) return t.eRequired(l);
+    if (v.typeMismatch && el.type === 'email') return el.value.includes('@') ? t.eEmailDomain : t.eEmailAt;
+    if (v.typeMismatch && el.type === 'url') return t.eUrl(l);
+    if (v.tooShort) return t.eShort(l, el.minLength, el.value.length);
+    if (v.tooLong) return t.eLong(l, el.maxLength);
+    if (v.rangeUnderflow) return t.eMin(l, el.min);
+    if (v.rangeOverflow) return t.eMax(l, el.max);
+    if (v.patternMismatch) return el.title || t.ePattern(l);
+    return t.eGeneric(l);
   }
 
   /* ------------------------------------------------------------------ */
@@ -297,7 +537,7 @@
     --lumi-bg: rgba(255,255,255,.92); --lumi-solid: #ffffff; --lumi-fg: #0e1230; --lumi-muted: #545a80; --lumi-line: rgba(70,80,160,.16);
     --lumi-chip: rgba(124,92,255,.09); --lumi-strong: #5b3df5; --lumi-size: 84px;
     position: fixed; z-index: 2147483000; left: 0; top: 0;
-    font: 15px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.5; font-family: var(--lumi-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
     color: var(--lumi-fg);
     transition: none;
   }
@@ -336,8 +576,8 @@
     -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
     border-radius: 20px; padding: 14px 16px 12px;
     box-shadow: 0 30px 70px -20px rgba(10,8,50,.55), 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 40px -10px rgba(34,211,238,.25);
-    animation: rise .38s cubic-bezier(.2,1.3,.4,1);
   }
+  .panel.menu, .panel.pop { animation: rise .38s cubic-bezier(.2,1.3,.4,1); }
   :host([side="right"]) .panel { right: 0; transform-origin: bottom right; } :host([side="left"]) .panel { left: 0; transform-origin: bottom left; }
   :host([vside="below"]) .panel { bottom: auto; top: calc(100% + 12px); }
   :host([vside="below"][side="right"]) .panel { transform-origin: top right; } :host([vside="below"][side="left"]) .panel { transform-origin: top left; }
@@ -358,7 +598,7 @@
   .name { font-weight: 800; font-size: 13px; letter-spacing: .04em; background: linear-gradient(90deg, var(--lumi-strong), var(--lumi-cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lumi-cyan); box-shadow: 0 0 10px var(--lumi-cyan); animation: pulse 2s ease-in-out infinite; }
   .tag { font-size: 11px; font-weight: 600; color: var(--lumi-muted); background: var(--lumi-chip); padding: 2px 9px; border-radius: 99px; border: 1px solid var(--lumi-line); }
-  .x { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; color: var(--lumi-muted); font-size: 18px; line-height: 1; transition: background .2s, color .2s, transform .2s; }
+  .x { margin-inline-start: auto; width: 28px; height: 28px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; color: var(--lumi-muted); font-size: 18px; line-height: 1; transition: background .2s, color .2s, transform .2s; }
   .x:hover { background: var(--lumi-chip); color: var(--lumi-fg); transform: rotate(90deg); }
   .text { margin: 4px 0 0; min-height: 1.5em; }
   .text b { color: var(--lumi-strong); }
@@ -379,14 +619,14 @@
   .foot:empty { display: none; }
   .link { background: none; border: 0; padding: 0; color: var(--lumi-muted); font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lumi-line); transition: color .2s; }
   .link:hover { color: var(--lumi-fg); text-decoration-color: var(--lumi-cyan); }
-  .why { margin-top: 8px; font-size: 12.5px; color: var(--lumi-muted); background: var(--lumi-chip); border-radius: 12px; padding: 9px 11px; border-left: 3px solid var(--lumi-cyan); animation: rise .3s ease-out; }
+  .why { margin-top: 8px; font-size: 12.5px; color: var(--lumi-muted); background: var(--lumi-chip); border-radius: 12px; padding: 9px 11px; border-inline-start: 3px solid var(--lumi-cyan); animation: rise .3s ease-out; }
   .why[hidden] { display: none; }
   .progress { height: 4px; border-radius: 2px; background: var(--lumi-line); margin-top: 12px; overflow: hidden; }
   .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--lumi-accent), var(--lumi-cyan)); transition: width .5s cubic-bezier(.3,1,.4,1); box-shadow: 0 0 10px var(--lumi-cyan); }
 
   .menu-list { display: grid; gap: 4px; margin-top: 6px; }
   .item {
-    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; border: 1px solid transparent; background: transparent;
     padding: 8px 10px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background .2s, border-color .2s, transform .2s;
   }
   .item:hover { background: var(--lumi-chip); border-color: var(--lumi-line); transform: translateX(2px); }
@@ -406,6 +646,30 @@
   .caret::after { content: "▍"; animation: caret .8s steps(1) infinite; color: var(--lumi-cyan); }
   @keyframes caret { 50% { opacity: 0 } }
 
+  /* Apparition / disparition */
+  .bot.entering { animation: enter .8s cubic-bezier(.2,1.4,.4,1) both; }
+  .bot.leaving { animation: leave .3s cubic-bezier(.5,0,.8,.3) both; pointer-events: none; }
+  @keyframes enter { 0% { opacity: 0; transform: translateY(30px) scale(.3); } 60% { opacity: 1; transform: translateY(-6px) scale(1.06); } 100% { transform: none; } }
+  @keyframes leave { to { opacity: 0; transform: translateY(24px) scale(.3); } }
+  :host(.dragging) .bot { transform: scale(1.08) rotate(-4deg); cursor: grabbing; }
+  :host(.dragging) .svg { filter: drop-shadow(0 18px 24px rgba(35,24,122,.5)); }
+  .bot[hidden], .revive[hidden] { display: none; }
+
+  /* Bouton discret pour rappeler Lumi quand elle est masquée */
+  .revive {
+    position: absolute; bottom: 0; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 10px;
+    border-radius: 99px; border: 1px solid var(--lumi-line); background: var(--lumi-bg); color: var(--lumi-fg); cursor: pointer;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 13px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 10px 30px -14px rgba(10,8,50,.6); animation: rise .35s cubic-bezier(.2,1.3,.4,1);
+    transition: transform .2s, border-color .2s;
+  }
+  :host([side="right"]) .revive { right: 0; } :host([side="left"]) .revive { left: 0; }
+  .revive:hover { transform: translateY(-2px); border-color: var(--lumi-accent); }
+  .revive:focus-visible { outline: 2px solid var(--lumi-cyan); outline-offset: 3px; }
+  .rv-dot { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f5f3ff, var(--lumi-accent) 60%, var(--lumi-deep)); box-shadow: 0 0 0 3px rgba(103,232,249,.25); }
+  .rv-badge { position: static; box-shadow: none; }
+  .row small.tag { margin-inline-start: 6px; }
+
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   :host([reduced]) *, :host([reduced]) *::before, :host([reduced]) *::after { animation: none !important; transition: none !important; }
@@ -423,47 +687,63 @@
       this.store = Object.assign({ mode: 'discret', banned: [], seen: [], pos: null, hidden: false, anim: true, visits: 0 }, loadStore());
       this.session = new Set();       // règles déjà jouées pendant cette session
       this.lastSpoke = 0;
+      this.lastInput = 0;             // dernière frappe (protection du « flow »)
       this.pending = [];              // conseils mis en attente (pastille)
       this.current = null;            // message affiché
       this.timers = {};
       this.lastActivity = Date.now();
       this.tourState = null;
+      this.fieldStats = new WeakMap(); // erreurs / effacements par champ (jamais la valeur saisie)
       this.root = this.attachShadow({ mode: 'open' });
     }
 
+    /** Textes de la langue courante */
+    get t() { return I18N[langOf(this)]; }
+    get rtl() { return getComputedStyle(this).direction === 'rtl'; }
+
     /* ---------- cycle de vie ---------- */
     connectedCallback() {
+      if (this.$) return;
       this.root.innerHTML = `<style>${STYLE}</style>
         <div class="panel bubble" hidden>
           <div class="head"><span class="dot" aria-hidden="true"></span><span class="name">Lumi</span><span class="tag"></span>
-            <button class="x" data-act="close" aria-label="Fermer le message (Échap)">×</button></div>
+            <button class="x" data-act="close">×</button></div>
           <p class="text" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="progress" hidden><i></i></div>
           <div class="actions"></div>
           <div class="why" hidden></div>
           <div class="foot"></div>
         </div>
-        <div class="panel menu" hidden role="dialog" aria-label="Menu de Lumi"></div>
-        <button class="bot" aria-label="Lumi, ton assistant. Ouvrir le menu" aria-haspopup="dialog" aria-expanded="false">
+        <div class="panel menu" hidden role="dialog"></div>
+        <button class="bot" aria-haspopup="dialog" aria-expanded="false">
           <span class="stage" data-mood="idle">${SVG}</span>
           <span class="badge" hidden></span>
         </button>
+        <button class="revive" data-act="revive" hidden><span class="rv-dot" aria-hidden="true"></span><span class="rv-txt"></span><span class="badge rv-badge" hidden></span></button>
         <span class="sr" aria-live="assertive"></span>`;
 
       const $ = (s) => this.root.querySelector(s);
       this.$ = { bubble: $('.bubble'), text: $('.text'), tag: $('.tag'), actions: $('.actions'), why: $('.why'), foot: $('.foot'),
         progress: $('.progress'), menu: $('.menu'), bot: $('.bot'), stage: $('.stage'), badge: $('.badge'),
+        revive: $('.revive'), rvBadge: $('.rv-badge'), close: $('.bubble .x'),
         mouth: $('.mouth'), pupils: [...this.root.querySelectorAll('.pupil, .spark')], svg: $('.svg'), live: $('.sr') };
 
       this.setAttribute('role', 'complementary');
-      this.setAttribute('aria-label', 'Assistant Lumi');
       if (!this.store.anim) this.setAttribute('reduced', '');
-      if (this.store.hidden) this.hidden = true;
+      this.applyTexts();
 
       this.placeInitial();
       this.bindUI();
       this.bindContext();
       this.scheduleBlink();
+      this.scheduleGlance();
+
+      if (this.store.hidden) this.setMasked(true, false);
+      else this.enter();
+
+      // Changement de langue de la page → Lumi suit
+      this.langObs = new MutationObserver(() => this.onLangChange());
+      this.langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
 
       this.store.visits++;
       saveStore(this.store);
@@ -472,17 +752,80 @@
     }
 
     disconnectedCallback() {
-      Object.values(this.timers).forEach(clearTimeout);
+      Object.values(this.timers).forEach((t) => { clearTimeout(t); clearInterval(t); });
       this.ac?.abort();
+      this.langObs?.disconnect();
     }
+
+    static get observedAttributes() { return ['lang']; }
+    attributeChangedCallback() { if (this.$) this.onLangChange(); }
+
+    applyTexts() {
+      const t = this.t;
+      this.setAttribute('aria-label', t.assistant);
+      this.$.menu.setAttribute('aria-label', t.menuLabel);
+      this.$.close.setAttribute('aria-label', t.close);
+      this.$.revive.querySelector('.rv-txt').textContent = t.revive;
+      this.$.revive.setAttribute('aria-label', t.revive + ' (Alt + L)');
+      this.updateBadge();
+    }
+
+    onLangChange() {
+      this.applyTexts();
+      if (!this.store.pos && !this.tourState) { const d = this.defaultPos(); if (Math.abs(d.x - this.x) > 4) this.moveTo(d.x, d.y, true); }
+      if (this.tourState) return this.tourGo(this.tourState.i);
+      const menuOpen = !this.$.menu.hidden;
+      const inSettings = menuOpen && this.$.menu.dataset.view === 'settings';
+      if (this.current) this.closeBubble();
+      if (inSettings) this.openSettings(); else if (menuOpen) this.openMenu();
+    }
+
+    /* ---------- apparition / disparition ---------- */
+    enter() {
+      if (reducedMotion() || !this.store.anim) return;
+      const s = this.$.bot;
+      s.classList.remove('leaving'); s.classList.add('entering');
+      setTimeout(() => s.classList.remove('entering'), 900);
+    }
+
+    setMasked(masked, animate = true) {
+      clearTimeout(this.timers.mask);
+      const apply = () => {
+        this.toggleAttribute('masked', masked);
+        this.$.bot.hidden = masked;
+        this.$.revive.hidden = !masked;
+        this.$.bot.classList.remove('leaving');
+        this.updateBadge();
+      };
+      if (masked && animate && !reducedMotion() && this.store.anim) {
+        this.$.bot.classList.add('leaving');
+        this.timers.mask = setTimeout(apply, 320);
+      } else apply();
+      if (!masked) this.enter();
+    }
+
+    /** Choix de l'utilisateur (vrai dès la demande, même pendant l'animation de sortie) */
+    get masked() { return !!this.store.hidden; }
 
     /* ---------- position / glisser-déposer ---------- */
     get size() { return this.$.bot.getBoundingClientRect(); }
 
+    defaultPos() {
+      // coin bas, du côté où se termine la lecture : droite en LTR, gauche en RTL
+      const rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+      return { x: rtl ? 24 : innerWidth - 84 - 24, y: innerHeight - 92 - 24 };
+    }
+
     placeInitial() {
       const p = this.store.pos;
       if (p) this.moveTo(p.x * innerWidth, p.y * innerHeight, false);
-      else this.moveTo(innerWidth - 84 - 24, innerHeight - 92 - 24, false);
+      else { const d = this.defaultPos(); this.moveTo(d.x, d.y, false); }
+    }
+
+    /** Remet Lumi à sa place par défaut (bas de l'écran, côté fin de lecture) */
+    recenter() {
+      this.store.pos = null; saveStore(this.store);
+      const d = this.defaultPos(); this.moveTo(d.x, d.y, true);
     }
 
     moveTo(x, y, fly = true) {
@@ -517,16 +860,17 @@
         if (!drag) return;
         const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
         if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-        if (!drag.moved) { drag.moved = true; this.closeAll(); this.mood('surprised'); }
+        if (!drag.moved) { drag.moved = true; this.closeAll(); this.mood('surprised'); this.classList.add('dragging'); }
         this.moveTo(drag.ox + dx, drag.oy + dy, false);
       });
       bot.addEventListener('pointerup', () => {
         if (!drag) return;
         const moved = drag.moved; drag = null;
+        this.classList.remove('dragging');
         if (moved) { this.savePos(); this.mood('happy', 1200); return; }
         this.onBotClick();
       });
-      bot.addEventListener('pointercancel', () => { drag = null; });
+      bot.addEventListener('pointercancel', () => { drag = null; this.classList.remove('dragging'); });
       bot.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onBotClick(); }
         const step = e.shiftKey ? 60 : 20;
@@ -540,10 +884,12 @@
         if (!t) return;
         const act = t.dataset.act;
         if (act === 'close') return this.closeAll(true);
+        if (act === 'revive') return this.show();
         if (act === 'why') { const hid = this.$.why.hidden; this.$.why.hidden = !hid; t.setAttribute('aria-expanded', String(hid)); return; }
         if (act === 'ban' && this.current) {
           this.store.banned.push(this.current.id); saveStore(this.store);
-          this.closeAll(); return this.toast('C\'est noté, je ne te le redirai plus. 🤐');
+          this.emitSettings();
+          this.closeAll(); return this.toast(this.t.banned);
         }
         if (act === 'action') {
           const a = this.current?.actions?.[+t.dataset.i];
@@ -552,11 +898,7 @@
         }
         if (act === 'menu') return this.menuAction(t.dataset.v);
         if (act === 'mode') return this.setMode(t.dataset.v);
-        if (act === 'anim') {
-          this.store.anim = !this.store.anim; saveStore(this.store);
-          this.toggleAttribute('reduced', !this.store.anim);
-          return this.openSettings();
-        }
+        if (act === 'anim') return this.setAnim(!this.store.anim);
       });
 
       // Survol / focus de la bulle = on suspend la fermeture automatique
@@ -575,7 +917,7 @@
       // Activité générale → réveil / suivi du regard
       let raf = 0;
       on(document, 'pointermove', (e) => {
-        this.activity();
+        this.activity(); this.lastPointer = Date.now();
         if (raf) return;
         raf = requestAnimationFrame(() => { raf = 0; this.look(e.clientX, e.clientY); });
       });
@@ -584,9 +926,9 @@
       // Raccourcis clavier globaux
       on(document, 'keydown', (e) => this.onKey(e), { signal: this.ac.signal });
 
-      // --- Formulaires : hésitation, erreurs, envoi
+      // --- Formulaires : hésitation, erreurs, difficultés, envoi
       on(document, 'focusin', (e) => this.onFieldFocus(e.target));
-      on(document, 'input', (e) => { if (e.target === this.focused) this.armHesitation(e.target); });
+      on(document, 'input', (e) => this.onFieldInput(e.target));
       on(document, 'focusout', (e) => this.onFieldBlur(e.target));
       on(document, 'invalid', (e) => this.onInvalid(e.target));
       on(document, 'submit', (e) => this.onSubmit(e));
@@ -605,31 +947,30 @@
         if (el === this.hoverEl) return;
         clearTimeout(this.timers.hover); this.hoverEl = el;
         if (el) this.timers.hover = setTimeout(() => this.suggest({
-          id: 'astuce:' + (el.id || el.dataset.lumiAstuce.slice(0, 24)), prio: 'low', mood: 'wink', once: 'forever',
-          text: el.dataset.lumiAstuce, reason: 'Tu survoles cet élément depuis un moment : il cache une fonctionnalité utile.',
+          id: 'astuce:' + (el.id || el.dataset.lumiAstuceId || el.dataset.lumiAstuce.slice(0, 24)), prio: 'low', mood: 'wink', once: 'forever',
+          text: el.dataset.lumiAstuce, reason: this.t.tipReason,
         }), 1600);
       });
 
       // --- Copie
       on(document, 'copy', () => this.suggest({ id: 'copie', prio: 'low', mood: 'happy', once: 'session',
-        text: 'Copié dans le presse-papiers ✓', reason: 'Tu viens de copier du texte.' }));
+        text: this.t.copied, reason: this.t.copiedReason }));
 
       // --- Réseau
       on(window, 'offline', () => this.suggest({ id: 'offline', prio: 'high', mood: 'worried', repeat: true,
-        text: 'Oups, la connexion vient de sauter. 📡 Pas de panique : <b>ce que tu as saisi reste dans la page</b>, n\'actualise pas.',
-        reason: 'Le navigateur signale une perte de connexion réseau.' }));
+        text: this.t.offline, reason: this.t.offlineReason }));
       on(window, 'online', () => this.suggest({ id: 'online', prio: 'high', mood: 'happy', repeat: true,
-        text: 'Connexion rétablie ! Tu peux reprendre là où tu en étais.', reason: 'Le navigateur signale le retour du réseau.' }));
+        text: this.t.online, reason: this.t.onlineReason }));
 
       // --- Retour sur l'onglet après une absence
       on(document, 'visibilitychange', () => {
         if (document.hidden) { this.leftAt = Date.now(); return; }
         if (this.leftAt && Date.now() - this.leftAt > 60000) {
-          const f = this.lastFormField;
+          const f = this.lastFormField, t = this.t;
           this.suggest({ id: 'retour', prio: f ? 'normal' : 'low', mood: 'happy', repeat: true,
-            text: f ? `Re-bonjour ! 👋 Tu remplissais « ${esc(labelOf(f))} ». On reprend ?` : 'Re-bonjour ! 👋',
-            actions: f ? [{ label: 'Reprendre', primary: true, run: () => { f.focus(); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }] : [],
-            reason: 'Tu as quitté cet onglet plus d\'une minute.' });
+            text: f ? t.backField(t.q(esc(labelOf(f)))) : t.hello,
+            actions: f ? [{ label: t.resume, primary: true, run: () => { f.focus(); f.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); } }] : [],
+            reason: t.backReason });
         }
       }, { signal: this.ac.signal });
 
@@ -637,8 +978,7 @@
       const h = new Date().getHours();
       if (h >= 23 || h < 6) this.timers.night = setTimeout(() => this.suggest({
         id: 'nuit', prio: 'low', mood: 'sleepy', once: 'session',
-        text: `Il est ${h}h${String(new Date().getMinutes()).padStart(2, '0')}… 🌙 Pense à boire un verre d'eau, la nuit est encore longue !`,
-        reason: 'Il est tard et tu es actif·ve depuis un moment.' }), 90000);
+        text: this.t.night(h, String(new Date().getMinutes()).padStart(2, '0')), reason: this.t.nightReason }), 90000);
 
       // --- Inactivité → Lumi s'endort (visuel uniquement, ne dérange pas)
       this.timers.idle = setInterval(() => {
@@ -655,9 +995,9 @@
 
     onKey(e) {
       // Alt+L : montrer / cacher Lumi
-      if (e.altKey && (e.key === 'l' || e.key === 'L')) {
+      if (e.altKey && (e.key === 'l' || e.key === 'L' || e.code === 'KeyL')) {
         e.preventDefault();
-        if (this.hidden) this.show(); else this.hide();
+        if (this.masked) this.show(); else this.hide();
         return;
       }
       if (e.key === 'Escape') {
@@ -665,7 +1005,8 @@
         if (this.current || !this.$.menu.hidden) { this.closeAll(true); }
       }
       if (this.tourState && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest?.('input,textarea,select')) {
-        this.tourGo(this.tourState.i + (e.key === 'ArrowRight' ? 1 : -1));
+        const forward = (e.key === 'ArrowRight') !== this.rtl;
+        this.tourGo(this.tourState.i + (forward ? 1 : -1));
       }
       // Easter egg : code Konami
       const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -675,6 +1016,12 @@
 
     /* ----- formulaires ----- */
     isField(el) { return el && el.matches?.('input:not([type=hidden]):not([type=submit]):not([type=button]), textarea, select'); }
+    fieldKey(el) { return el.name || el.id || 'champ'; }
+    stats(el) {
+      let s = this.fieldStats.get(el);
+      if (!s) { s = { errors: 0, clears: 0, peak: 0 }; this.fieldStats.set(el, s); }
+      return s;
+    }
 
     onFieldFocus(el) {
       if (!this.isField(el)) return;
@@ -684,17 +1031,33 @@
       this.lookAtEl(el);
     }
 
+    onFieldInput(el) {
+      if (!this.isField(el)) return;
+      this.lastInput = Date.now();
+      if (el === this.focused) this.armHesitation(el);
+      // Difficulté : champ vidé puis réécrit plusieurs fois (on ne garde que des longueurs)
+      if (el.type === 'checkbox' || el.type === 'radio') return;
+      const s = this.stats(el), len = el.value.length;
+      s.peak = Math.max(s.peak, len);
+      if (len === 0 && s.peak >= 3) {
+        s.clears++; s.peak = 0;
+        if (s.clears >= 2) {
+          const t = this.t;
+          this.suggest({ id: 'reecrit:' + this.fieldKey(el), prio: 'normal', mood: 'helping', once: 'session', force: true,
+            text: t.rewrite(t.q(esc(labelOf(el))), el.dataset.lumiAide || ''), reason: t.rewriteReason });
+        }
+      }
+    }
+
     armHesitation(el) {
       clearTimeout(this.timers.hesit);
-      const aide = el.dataset.lumiAide;
       this.timers.hesit = setTimeout(() => {
         if (document.activeElement !== el) return;
-        if (aide) this.suggest({ id: 'aide:' + (el.name || el.id), prio: 'normal', mood: 'helping', once: 'session',
-          text: `Un coup de main pour « ${esc(labelOf(el))} » ? ${aide}`,
-          reason: `Ton curseur est dans ce champ depuis plus de ${Math.round(this.hesitDelay / 1000)} s sans avancer.` });
-        else if (!el.value) this.suggest({ id: 'aide-gen:' + (el.name || el.id), prio: 'low', mood: 'thinking', once: 'session',
-          text: `Tu hésites sur « ${esc(labelOf(el))} » ? Pas de pression, tu peux passer au champ suivant avec <span class="kbd">Tab</span> et revenir plus tard.`,
-          reason: 'Le champ est vide depuis un moment alors qu\'il a le focus.' });
+        const t = this.t, aide = el.dataset.lumiAide, l = t.q(esc(labelOf(el)));
+        if (aide) this.suggest({ id: 'aide:' + this.fieldKey(el), prio: 'normal', mood: 'helping', once: 'session',
+          text: t.aide(l, aide), reason: t.aideReason(Math.round(this.hesitDelay / 1000)) });
+        else if (!el.value) this.suggest({ id: 'aide-gen:' + this.fieldKey(el), prio: 'low', mood: 'thinking', once: 'session',
+          text: t.aideGen(l), reason: t.aideGenReason });
       }, this.hesitDelay);
     }
     get hesitDelay() { return +(this.getAttribute('hesitation') || 12000); }
@@ -707,14 +1070,24 @@
       // On ne juge un champ qu'une fois qu'il a été touché (pas d'erreur sur un champ vide jamais rempli)
       if (el.value === '' && !el.dataset.lumiTouched) return;
       el.dataset.lumiTouched = '1';
+      const key = this.fieldKey(el), s = this.stats(el), t = this.t, l = t.q(esc(labelOf(el)));
       if (el.willValidate && !el.validity.valid) {
-        this.suggest({ id: 'err:' + (el.name || el.id), prio: 'high', mood: 'worried', repeat: true,
-          text: humanizeValidity(el),
-          actions: [{ label: 'Corriger', primary: true, run: () => { el.focus(); el.select?.(); } }],
-          reason: `La valeur saisie dans « ${esc(labelOf(el))} » ne respecte pas le format attendu.` });
-      } else if (this.current?.id === 'err:' + (el.name || el.id)) {
-        this.closeBubble();
-        this.mood('happy', 900);
+        s.errors++;
+        const fix = [{ label: t.fix, primary: true, run: () => { el.focus(); el.select?.(); } }];
+        if (s.errors >= 2) {
+          // Difficulté répétée : explication plus détaillée + exemple
+          this.suggest({ id: 'lutte:' + key, prio: 'high', mood: 'helping', repeat: true, actions: fix,
+            text: t.struggle(l, s.errors, humanizeValidity(el, t), el.dataset.lumiExemple ? esc(el.dataset.lumiExemple) : ''),
+            reason: t.struggleReason(l, s.errors) });
+        } else {
+          this.suggest({ id: 'err:' + key, prio: 'high', mood: 'worried', repeat: true, actions: fix,
+            text: humanizeValidity(el, t), reason: t.errReason(l) });
+        }
+      } else {
+        const had = s.errors > 0;
+        s.errors = 0;
+        if (this.current && (this.current.id === 'err:' + key || this.current.id === 'lutte:' + key)) this.closeBubble();
+        if (had) this.mood('happy', 1200); // petite réaction de joie : l'erreur est corrigée
       }
     }
 
@@ -723,13 +1096,13 @@
       (this.invalids ||= []).push(el);
       clearTimeout(this.timers.invalid);
       this.timers.invalid = setTimeout(() => {
-        const list = [...new Set(this.invalids)]; this.invalids = [];
+        const t = this.t, list = [...new Set(this.invalids)]; this.invalids = [];
         const first = list[0];
-        const names = list.slice(0, 3).map((f) => `« ${esc(labelOf(f))} »`).join(', ') + (list.length > 3 ? '…' : '');
+        const names = list.slice(0, 3).map((f) => t.q(esc(labelOf(f)))).join(', ') + (list.length > 3 ? '…' : '');
         this.suggest({ id: 'submit-invalid', prio: 'high', mood: 'worried', repeat: true,
-          text: list.length === 1 ? humanizeValidity(first) : `Presque ! <b>${list.length} champs</b> sont à revoir : ${names}.`,
-          actions: [{ label: 'Aller au premier', primary: true, run: () => first.focus() }],
-          reason: 'Le formulaire a été envoyé avec des champs invalides.' });
+          text: list.length === 1 ? humanizeValidity(first, t) : t.invalidMany(list.length, names),
+          actions: [{ label: t.goFirst, primary: true, run: () => first.focus() }],
+          reason: t.invalidReason });
       }, 60);
     }
 
@@ -737,8 +1110,8 @@
       const f = e.target;
       const ok = !f.noValidate || [...f.elements].every((el) => !el.willValidate || el.validity.valid);
       if (ok) {
-        this.suggest({ id: 'submit-ok', prio: 'high', mood: 'happy', repeat: true, tag: 'bravo', noBan: true,
-          text: f.dataset.lumiSucces || 'C\'est envoyé ! 🎉 Bien joué.', reason: 'Le formulaire a été validé.' });
+        this.suggest({ id: 'submit-ok', prio: 'high', mood: 'happy', repeat: true, tag: this.t.tag.bravo, noBan: true,
+          text: f.dataset.lumiSucces || this.t.submitOk, reason: this.t.submitReason });
         this.party(true);
       }
     }
@@ -754,28 +1127,31 @@
       this.clicks = [];
 
       // Que se cache-t-il sous le pointeur ?
+      const t = this.t;
       const stack = document.elementsFromPoint(e.clientX, e.clientY);
       const target = stack.find((n) => n.matches?.('button, [role=button], a, input, select'));
-      let text, actions = [], mood = 'confused', reason = 'Tu as cliqué plusieurs fois très vite au même endroit.';
+      let text, actions = [], mood = 'confused', kind = 'dead', reason = t.rageReason;
 
       if (target && (target.disabled || target.getAttribute('aria-disabled') === 'true')) {
         const form = target.form || target.closest('form');
         const missing = form ? [...form.elements].filter((el) => this.isField(el) && el.willValidate && !el.validity.valid) : [];
         if (missing.length) {
-          text = `Ce bouton est grisé car il manque encore : ${missing.slice(0, 3).map((m) => `<b>${esc(labelOf(m))}</b>`).join(', ')}${missing.length > 3 ? ` et ${missing.length - 3} autre${missing.length > 4 ? 's' : ''}` : ''}.`;
-          mood = 'helping';
-          actions = [{ label: 'M\'y emmener', primary: true, run: () => { missing[0].focus(); missing[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); } }];
-          reason += ' Le bouton est désactivé tant que le formulaire est incomplet.';
+          const names = missing.slice(0, 3).map((m) => `<b>${esc(labelOf(m))}</b>`);
+          if (missing.length > 3) names.push(t.more(missing.length - 3));
+          text = target.dataset.lumiPourquoi || t.rageMissing(t.list(names));
+          mood = 'helping'; kind = 'disabled-form';
+          actions = [{ label: t.takeMe, primary: true, run: () => { missing[0].focus(); missing[0].scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); } }];
+          reason += ' ' + t.rageDisabledReason;
         } else {
-          text = target.dataset.lumiPourquoi || 'Ce bouton est désactivé pour le moment. Il s\'activera dès que les conditions seront réunies.';
+          text = target.dataset.lumiPourquoi || t.rageDisabled; kind = 'disabled';
         }
       } else if (target) {
-        text = target.dataset.lumiPourquoi || 'Ça ne réagit pas comme prévu ? 🤔 Le chargement prend peut-être un peu de temps : un seul clic suffit, je surveille.';
+        text = target.dataset.lumiPourquoi || t.rageSlow; kind = 'slow';
       } else {
-        text = 'Cette zone n\'est pas cliquable. 🙂 Tu cherches quelque chose ? Je peux te montrer ce qu\'on peut faire ici.';
-        actions = [{ label: 'Que puis-je faire ici ?', primary: true, run: () => { this.helpHere(); return true; } }];
+        text = t.rageDead;
+        actions = [{ label: t.whatHere, primary: true, run: () => { this.helpHere(); return true; } }];
       }
-      this.suggest({ id: 'rage', prio: 'high', mood, repeat: true, text, actions, reason });
+      this.suggest({ id: 'rage', prio: 'high', mood, kind, repeat: true, text, actions, reason });
     }
 
     /* ----- défilement erratique ----- */
@@ -790,17 +1166,21 @@
       this.scrollHist = this.scrollHist.filter((t) => now - t < 8000);
       if (this.scrollHist.length >= 4) {
         this.scrollHist = [];
-        const sections = this.sections();
-        this.suggest({ id: 'perdu', prio: 'normal', mood: 'helping', once: 'session',
-          text: 'Tu sembles chercher quelque chose. Je t\'emmène directement à une section ?',
-          actions: sections.slice(0, 4).map((s) => ({ label: s.label, run: () => this.goTo(s.el) })),
-          reason: 'Tu as fait plusieurs allers-retours rapides dans la page.' });
+        this.suggestLost('normal');
       }
     }
 
+    suggestLost(prio = 'normal') {
+      const sections = this.sections();
+      return this.suggest({ id: 'perdu', prio, mood: 'helping', once: 'session',
+        text: this.t.lost,
+        actions: sections.slice(0, 4).map((s) => ({ label: s.label, run: () => this.goTo(s.el) })),
+        reason: this.t.lostReason });
+    }
+
     sections() {
-      return [...document.querySelectorAll('main h2, [data-lumi-section]')]
-        .filter((h) => !this.contains(h) && h.offsetParent)
+      return [...document.querySelectorAll('[data-lumi-section], main h2')]
+        .filter((h) => !this.contains(h) && h.offsetParent && !(h.matches('h2') && h.closest('[data-lumi-section]')))
         .map((el) => ({ el, label: (el.dataset.lumiSection || el.textContent).trim().slice(0, 32) }));
     }
 
@@ -819,6 +1199,17 @@
       const r = el.getBoundingClientRect();
       this.look(r.left + r.width / 2, r.top + r.height / 2);
     }
+    /** Petits coups d'œil naturels quand la souris ne bouge pas */
+    scheduleGlance() {
+      this.timers.glance = setTimeout(() => {
+        const still = Date.now() - (this.lastPointer || 0) > 3500;
+        if (still && !this.current && !this.tourState && this.moodName === 'idle' && !this.masked) {
+          const r = this.getBoundingClientRect();
+          this.look(r.left + (Math.random() - .5) * 900, r.top + (Math.random() - .7) * 600);
+        }
+        this.scheduleGlance();
+      }, 3000 + Math.random() * 4000);
+    }
 
     /* ---------- humeur ---------- */
     mood(name, ms = 2500) {
@@ -832,8 +1223,11 @@
     scheduleBlink() {
       this.timers.blink = setTimeout(() => {
         if (this.moodName !== 'sleepy') {
-          this.$.stage.classList.add('blink');
-          setTimeout(() => this.$.stage.classList.remove('blink'), 140);
+          const s = this.$.stage;
+          s.classList.add('blink');
+          setTimeout(() => s.classList.remove('blink'), 140);
+          // parfois un double clignement, comme un vrai regard
+          if (Math.random() < .25) setTimeout(() => { s.classList.add('blink'); setTimeout(() => s.classList.remove('blink'), 120); }, 260);
         }
         this.scheduleBlink();
       }, 2500 + Math.random() * 4000);
@@ -844,30 +1238,32 @@
       s.classList.remove('party'); void s.offsetWidth; s.classList.add('party');
       setTimeout(() => s.classList.remove('party'), short ? 1300 : 2500);
       this.mood('happy', 2500);
-      if (!short) this.say('🎶 Mode fête activé ! Tu connais les classiques, toi. 🕹️', { mood: 'happy' });
+      if (!short) this.say(this.t.party, { mood: 'happy' });
       this.confetti();
     }
 
     confetti() {
-      if (reducedMotion() || !this.store.anim) return;
+      if (reducedMotion() || !this.store.anim || this.masked) return;
       const r = this.getBoundingClientRect();
-      const colors = ['#7c5cff', '#22d3ee', '#c4b5ff', '#ffffff', '#f0abfc'];
-      for (let i = 0; i < 26; i++) {
+      const colors = ['#7c5cff', '#22d3ee', '#c4b5ff', '#ffffff', '#ffd98a'];
+      for (let i = 0; i < 22; i++) {
         const p = document.createElement('i');
-        const a = Math.random() * Math.PI - Math.PI, v = 90 + Math.random() * 120;
-        p.style.cssText = `position:fixed;z-index:2147483001;pointer-events:none;width:7px;height:11px;border-radius:2px;
+        const a = Math.random() * Math.PI - Math.PI, v = 80 + Math.random() * 110;
+        p.setAttribute('aria-hidden', 'true');
+        p.style.cssText = `position:fixed;z-index:2147483001;pointer-events:none;width:6px;height:10px;border-radius:2px;
           left:${r.left + r.width / 2}px;top:${r.top + 20}px;background:${colors[i % colors.length]}`;
         document.body.appendChild(p);
         p.animate([
           { transform: 'translate(0,0) rotate(0)', opacity: 1 },
-          { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v + 160}px) rotate(${Math.random() * 720}deg)`, opacity: 0 },
-        ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+          { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v + 150}px) rotate(${Math.random() * 720}deg)`, opacity: 0 },
+        ], { duration: 1000 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
       }
     }
 
-    /* ---------- décision : parler, mettre en attente ou se taire ---------- */
+    /* ---------- décision : parler, différer, mettre en attente ou se taire ---------- */
     /**
-     * @param {object} m  { id, text, prio, mood, actions, reason, once:'session'|'forever', repeat }
+     * @param {object} m  { id, text, prio, mood, actions, reason, once:'session'|'forever', repeat, force }
+     *   force : ignore la protection « frappe en cours » (utile quand le signal vient de la frappe elle-même)
      */
     suggest(m) {
       if (this.tourState) return false;
@@ -875,20 +1271,38 @@
       if (this.store.banned.includes(m.id)) return false;
       if (m.once === 'forever' && this.store.seen.includes(m.id)) return false;
       if (!m.repeat && this.session.has(m.id)) return false;
+
+      // Ne jamais interrompre quelqu'un qui tape avec succès : les conseils non urgents attendent une pause
+      if (prio < PRIO.high && !m.force && Date.now() - this.lastInput < TYPING_PAUSE) return this.defer(m);
+
       // ne pas couper un message plus important
       if (this.current && PRIO[this.current.prio ?? 'normal'] > prio && this.current.id !== m.id) return this.queue(m, prio);
 
-      const mode = MODES[this.store.mode];
+      const mode = MODES[this.store.mode] || MODES.discret;
       const sinceLast = Date.now() - this.lastSpoke;
-      if (this.hidden) return this.queue(m, prio);
+      if (this.masked) return this.queue(m, prio);
       if (prio < mode.minPrio) return this.queue(m, prio);
       if (prio < PRIO.high && sinceLast < mode.gap) return this.queue(m, prio);
 
       this.session.add(m.id);
       if (m.once === 'forever') { this.store.seen.push(m.id); saveStore(this.store); }
       this.show_(m);
-      this.dispatchEvent(new CustomEvent('lumi:message', { bubbles: true, detail: { id: m.id, prio: m.prio } }));
+      this.dispatchEvent(new CustomEvent('lumi:message', { bubbles: true, detail: { id: m.id, prio: m.prio, kind: m.kind || null } }));
       return true;
+    }
+
+    defer(m) {
+      this.deferred = m;
+      clearTimeout(this.timers.defer);
+      const check = () => {
+        if (!this.deferred) return;
+        if (Date.now() - this.lastInput < TYPING_PAUSE) { this.timers.defer = setTimeout(check, 600); return; }
+        const d = this.deferred; this.deferred = null;
+        this.suggest(d);
+      };
+      this.timers.defer = setTimeout(check, 600);
+      this.dispatchEvent(new CustomEvent('lumi:deferred', { bubbles: true, detail: { id: m.id } }));
+      return false;
     }
 
     queue(m, prio) {
@@ -896,43 +1310,47 @@
       this.pending = this.pending.filter((p) => p.id !== m.id).concat(m).slice(-5);
       this.session.add(m.id);
       this.updateBadge();
+      this.dispatchEvent(new CustomEvent('lumi:queued', { bubbles: true, detail: { id: m.id, prio: m.prio } }));
       return false;
     }
 
     updateBadge() {
-      const n = this.pending.length;
-      this.$.badge.hidden = !n;
-      this.$.badge.textContent = n;
-      this.$.bot.setAttribute('aria-label', n ? `Lumi, ton assistant. ${n} conseil${n > 1 ? 's' : ''} en attente. Ouvrir` : 'Lumi, ton assistant. Ouvrir le menu');
+      if (!this.$) return;
+      const n = this.pending.length, t = this.t;
+      for (const b of [this.$.badge, this.$.rvBadge]) { b.hidden = !n; b.textContent = n; }
+      this.$.bot.setAttribute('aria-label', n ? t.botPending(n) : t.bot);
     }
 
     /** API publique : faire parler Lumi immédiatement (ignore le limiteur) */
     say(text, opts = {}) {
+      if (this.masked) return;
       this.show_({ id: opts.id || 'say:' + Date.now(), prio: 'user', text, ...opts });
     }
 
     toast(text) { this.say(text, { mood: 'wink', noFoot: true, duration: 2600 }); }
 
     show_(m) {
+      const t = this.t;
       this.$.menu.hidden = true;
       this.$.bot.setAttribute('aria-expanded', 'false');
       this.current = m;
       this.lastSpoke = Date.now();
       const { text, tag, actions, why, foot, bubble, progress } = this.$;
 
-      tag.textContent = m.tag || ({ high: 'important', normal: 'conseil', low: 'astuce' }[m.prio] || '');
+      tag.textContent = m.tag || (t.tag[m.prio] || '');
       tag.hidden = !tag.textContent;
       actions.innerHTML = (m.actions || []).map((a, i) =>
         `<button class="btn${a.primary ? ' primary' : ''}" data-act="action" data-i="${i}">${esc(a.label)}</button>`).join('');
       why.hidden = true;
-      why.innerHTML = m.reason ? `<b>Pourquoi je te parle :</b> ${m.reason}` : '';
+      why.innerHTML = m.reason ? `<b>${t.whyPrefix}</b> ${m.reason}` : '';
       foot.innerHTML = m.noFoot ? '' :
-        (m.reason ? `<button class="link" data-act="why" aria-expanded="false">Pourquoi ce message ?</button>` : '') +
-        (m.prio !== 'user' && !m.noBan ? `<button class="link" data-act="ban">Ne plus me le dire</button>` : '');
+        (m.reason ? `<button class="link" data-act="why" aria-expanded="false">${t.why}</button>` : '') +
+        (m.prio !== 'user' && !m.noBan ? `<button class="link" data-act="ban">${t.ban}</button>` : '');
       progress.hidden = m.progress == null;
       if (m.progress != null) progress.firstElementChild.style.width = (m.progress * 100) + '%';
 
       bubble.hidden = false;
+      bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
       this.typeText(m.text);
       if (m.mood) this.mood(m.mood, 0);
       this.armAutoClose();
@@ -985,24 +1403,26 @@
       if (this.moodName === 'sleepy') this.mood('surprised', 900);
       if (this.pending.length) {
         const m = this.pending.pop(); this.updateBadge();
-        return this.show_({ ...m, tag: 'en attente' });
+        return this.show_({ ...m, tag: this.t.tag.pending });
       }
       if (!this.$.menu.hidden) return this.closeAll();
       this.openMenu();
     }
 
     openMenu() {
+      const t = this.t;
       this.closeBubble();
       const hasTour = document.querySelector('[data-lumi-etape]');
-      const item = (v, ico, label, sub) => `<button class="item" data-act="menu" data-v="${v}"><span class="ico">${ico}</span><span>${label}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+      const item = (v, ico, [label, sub]) => `<button class="item" data-act="menu" data-v="${v}"><span class="ico" aria-hidden="true">${ico}</span><span>${label}<small>${sub}</small></span></button>`;
+      this.$.menu.dataset.view = 'menu';
       this.$.menu.innerHTML = `
-        <div class="head"><span class="name">Lumi</span><span class="tag">mode ${MODES[this.store.mode].label.toLowerCase()}</span>
-          <button class="x" data-act="close" aria-label="Fermer le menu">×</button></div>
+        <div class="head"><span class="name">Lumi</span><span class="tag">${t.modeTag(t.modes[this.store.mode][0])}</span>
+          <button class="x" data-act="close" aria-label="${t.close}">×</button></div>
         <div class="menu-list">
-          ${item('help', '🧭', 'Que puis-je faire ici ?', 'Les sections et actions de cette page')}
-          ${hasTour ? item('tour', '✨', 'Visite guidée', 'Je te montre l\'essentiel en 1 minute') : ''}
-          ${item('settings', '⚙️', 'Réglages', 'Muet, discret ou bavard')}
-          ${item('hide', '🙈', 'Me cacher', 'Reviens-moi avec <span class="kbd">Alt</span>+<span class="kbd">L</span>')}
+          ${item('help', '🧭', t.mHelp)}
+          ${hasTour ? item('tour', '✨', t.mTour) : ''}
+          ${item('settings', '⚙️', t.mSettings)}
+          ${item('hide', '🙈', t.mHide)}
         </div>`;
       this.$.menu.hidden = false;
       this.$.bot.setAttribute('aria-expanded', 'true');
@@ -1015,67 +1435,101 @@
       if (v === 'tour') { this.$.menu.hidden = true; return this.startTour(); }
       if (v === 'settings') return this.openSettings();
       if (v === 'hide') return this.hide();
-      if (v === 'reset') {
-        Object.assign(this.store, { banned: [], seen: [], pos: null }); saveStore(this.store);
-        this.session.clear(); this.placeInitial();
-        this.$.menu.hidden = true;
-        return this.toast('Mémoire effacée, position réinitialisée. On repart à zéro ! ✨');
-      }
+      if (v === 'recenter') { this.recenter(); this.$.menu.hidden = true; return this.toast(this.t.recentered); }
+      if (v === 'reset') { this.resetMemory(); this.$.menu.hidden = true; return this.toast(this.t.resetDone); }
+    }
+
+    /** Oublie messages bannis, astuces vues et position (garde mode et animations) */
+    resetMemory() {
+      Object.assign(this.store, { banned: [], seen: [], pos: null }); saveStore(this.store);
+      this.session.clear(); this.pending = []; this.updateBadge(); this.placeInitial();
+      this.emitSettings();
+    }
+
+    /** Efface toutes les données locales de Lumi et revient aux valeurs par défaut */
+    forget() {
+      try { localStorage.removeItem(STORE_KEY); } catch { /* ignoré */ }
+      this.store = { mode: 'discret', banned: [], seen: [], pos: null, hidden: false, anim: true, visits: 0 };
+      this.session.clear(); this.pending = []; this.updateBadge();
+      this.removeAttribute('reduced'); this.setMasked(false, false); this.placeInitial();
+      this.emitSettings();
     }
 
     helpHere() {
-      const secs = this.sections();
+      const t = this.t, secs = this.sections();
       const tips = [...document.querySelectorAll('[data-lumi-astuce]')].length;
       this.$.menu.hidden = true;
-      this.say(secs.length
-        ? `Cette page contient <b>${secs.length} sections</b>${tips ? ` et ${tips} petites astuces cachées (survole les éléments marqués)` : ''}. Où veux-tu aller ?`
-        : 'Cette page est simple : parcours-la tranquillement, je surveille les embûches. 😉',
-      { mood: 'helping', actions: secs.slice(0, 6).map((s) => ({ label: s.label, run: () => this.goTo(s.el) })), noFoot: true, duration: 20000 });
+      this.say(secs.length ? t.helpSections(secs.length, tips) : t.helpSimple,
+        { mood: 'helping', actions: secs.slice(0, 6).map((s) => ({ label: s.label, run: () => this.goTo(s.el) })), noFoot: true, duration: 20000 });
     }
 
     openSettings() {
-      const m = this.store.mode;
+      const t = this.t, m = this.store.mode;
       this.closeBubble();
+      this.$.menu.dataset.view = 'settings';
       this.$.menu.innerHTML = `
-        <div class="head"><span class="name">Réglages</span>
-          <button class="x" data-act="close" aria-label="Fermer les réglages">×</button></div>
-        <div role="radiogroup" aria-label="Niveau de bavardage" class="seg">
-          ${Object.entries(MODES).map(([k, d]) => `<button role="radio" aria-checked="${k === m}" data-act="mode" data-v="${k}">${d.label}</button>`).join('')}
+        <div class="head"><span class="name">${t.sTitle}</span>
+          <button class="x" data-act="close" aria-label="${t.close}">×</button></div>
+        <div role="radiogroup" aria-label="${t.sLevel}" class="seg">
+          ${Object.keys(MODES).map((k) => `<button role="radio" aria-checked="${k === m}" data-act="mode" data-v="${k}">${t.modes[k][0]}</button>`).join('')}
         </div>
-        <p class="hint">${MODES[m].desc}</p>
-        <div class="row"><span>Animations</span><button class="switch" role="switch" aria-checked="${this.store.anim}" data-act="anim" aria-label="Animations"></button></div>
-        <div class="row"><span>Messages masqués : ${this.store.banned.length}</span><button class="btn" data-act="menu" data-v="reset">Tout réinitialiser</button></div>
-        <div class="row"><span>Déplacer Lumi</span><span class="tag">glisser · ou flèches</span></div>
-        <p class="hint" style="margin-top:6px">🔒 Aucune donnée ne quitte ton navigateur. Pas d'IA, pas de traceur.</p>`;
+        <p class="hint">${t.modes[m][1]}</p>
+        <div class="row"><span id="lumi-anim-l">${t.sAnim}</span><button class="switch" role="switch" aria-checked="${this.store.anim}" data-act="anim" aria-labelledby="lumi-anim-l"></button></div>
+        <div class="row"><span>${t.sPos} <small class="tag">${t.sPosHint}</small></span><button class="btn" data-act="menu" data-v="recenter">${t.sRecenter}</button></div>
+        <div class="row"><span>${t.sBanned(this.store.banned.length)}</span><button class="btn" data-act="menu" data-v="reset">${t.sReset}</button></div>
+        <p class="hint" style="margin-top:6px">${t.sPrivacy}</p>`;
       this.$.menu.hidden = false;
       this.$.bot.setAttribute('aria-expanded', 'true');
       this.$.menu.querySelector('[aria-checked="true"]')?.focus();
     }
 
+    get settingsOpen() { return !this.$.menu.hidden && this.$.menu.dataset.view === 'settings'; }
+
+    emitSettings() {
+      this.dispatchEvent(new CustomEvent('lumi:settings', { bubbles: true,
+        detail: { mode: this.store.mode, anim: this.store.anim, hidden: this.masked, banned: this.store.banned.length } }));
+    }
+
     setMode(k) {
       if (!MODES[k]) return;
       this.store.mode = k; saveStore(this.store);
-      this.openSettings();
+      if (this.settingsOpen) { this.openSettings(); this.$.menu.querySelector('[aria-checked="true"]')?.focus(); }
       this.mood(k === 'muet' ? 'sleepy' : k === 'bavard' ? 'happy' : 'wink', 1200);
-      this.$.live.textContent = `Mode ${MODES[k].label} activé`;
+      this.$.live.textContent = this.t.modeOn(this.t.modes[k][0]);
       this.dispatchEvent(new CustomEvent('lumi:mode', { bubbles: true, detail: { mode: k } }));
+      this.emitSettings();
     }
     get mode() { return this.store.mode; }
 
+    setAnim(on) {
+      this.store.anim = !!on; saveStore(this.store);
+      this.toggleAttribute('reduced', !this.store.anim);
+      if (this.settingsOpen) { this.openSettings(); this.$.menu.querySelector('.switch')?.focus(); }
+      this.dispatchEvent(new CustomEvent('lumi:anim', { bubbles: true, detail: { anim: this.store.anim } }));
+      this.emitSettings();
+    }
+    get anim() { return this.store.anim; }
+
     hide() {
+      if (this.tourState) this.endTour();
       this.closeAll();
-      this.hidden = true;
       this.store.hidden = true; saveStore(this.store);
-      this.announce('Lumi est caché. Appuie sur Alt + L pour le faire revenir.');
+      this.setMasked(true);
+      this.announce(this.t.hiddenAnnounce);
+      this.dispatchEvent(new CustomEvent('lumi:visibility', { bubbles: true, detail: { hidden: true } }));
+      this.emitSettings();
     }
     show() {
-      this.hidden = false;
+      const wasFocused = this.root.activeElement === this.$.revive;
       this.store.hidden = false; saveStore(this.store);
+      this.setMasked(false);
       this.moveTo(this.x, this.y, false);
-      this.say('Me revoilà ! 👋', { mood: 'happy', noFoot: true, duration: 2500 });
+      if (wasFocused) this.$.bot.focus();
+      this.say(this.t.back, { mood: 'happy', noFoot: true, duration: 2500 });
+      this.dispatchEvent(new CustomEvent('lumi:visibility', { bubbles: true, detail: { hidden: false } }));
+      this.emitSettings();
     }
     announce(t) {
-      // la région live du shadow DOM est masquée avec l'hôte : on annonce via le document
       const n = document.createElement('div');
       n.setAttribute('role', 'status');
       n.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
@@ -1086,13 +1540,15 @@
 
     /* ---------- accueil ---------- */
     welcome() {
+      if (this.masked) return;
+      const t = this.t;
       if (this.store.visits === 1) {
         this.suggest({ id: 'bienvenue', prio: 'user', mood: 'happy', once: 'forever', sticky: true, noFoot: true,
-          text: 'Salut, moi c\'est <b>Lumi</b> ! ✨ Je reste dans mon coin et je n\'interviens que si tu sembles bloqué·e. Tu peux me déplacer, me faire taire ou me cacher à tout moment.',
+          text: t.welcome,
           actions: [
-            ...(document.querySelector('[data-lumi-etape]') ? [{ label: 'Visite guidée', primary: true, run: () => this.startTour() }] : []),
-            { label: 'Réglages', run: () => { this.openSettings(); return true; } },
-            { label: 'Compris !' },
+            ...(document.querySelector('[data-lumi-etape]') ? [{ label: t.wTour, primary: true, run: () => this.startTour() }] : []),
+            { label: t.wSettings, run: () => { this.openSettings(); return true; } },
+            { label: t.wOk },
           ] });
       } else {
         this.mood('happy', 1500); // simple salut de la main, sans un mot
@@ -1101,72 +1557,78 @@
 
     /* ---------- visite guidée ---------- */
     startTour() {
+      if (this.masked) this.show();
       const steps = [...document.querySelectorAll('[data-lumi-etape]')]
         .filter((el) => (el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden')
         .sort((a, b) => (+a.dataset.lumiEtape || 0) - (+b.dataset.lumiEtape || 0));
       if (!steps.length) return;
+      if (this.tourState) this.endTour();
       this.closeAll();
       this.tourState = { steps, i: 0, home: { x: this.x, y: this.y }, prevFocus: document.activeElement };
       const spot = document.createElement('div');
       spot.setAttribute('aria-hidden', 'true');
-      spot.style.cssText = `position:fixed;z-index:2147482999;pointer-events:none;border-radius:14px;
-        box-shadow:0 0 0 2px #22d3ee, 0 0 30px 6px rgba(34,211,238,.45), 0 0 0 9999px rgba(5,7,25,.66);
+      spot.style.cssText = `position:fixed;z-index:2147482999;pointer-events:none;border-radius:16px;
+        box-shadow:0 0 0 2px rgba(103,232,249,.9), 0 0 0 9999px rgba(5,7,25,.62);
         transition:${reducedMotion() ? 'none' : 'all .45s cubic-bezier(.4,0,.2,1)'}`;
       document.body.appendChild(spot);
       this.tourState.spot = spot;
       this.tourState.onMove = () => this.tourPlace();
       addEventListener('scroll', this.tourState.onMove, { passive: true });
       addEventListener('resize', this.tourState.onMove);
+      this.dispatchEvent(new CustomEvent('lumi:tour', { bubbles: true, detail: { active: true } }));
       this.tourGo(0);
     }
 
     tourGo(i) {
-      const t = this.tourState;
-      if (!t) return;
+      const tr = this.tourState, t = this.t;
+      if (!tr) return;
       if (i < 0) return;
-      if (i >= t.steps.length) return this.endTour(true);
-      t.i = i;
-      const el = t.steps[i];
+      if (i >= tr.steps.length) return this.endTour(true);
+      tr.i = i;
+      const el = tr.steps[i];
       el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
       setTimeout(() => this.tourPlace(true), reducedMotion() ? 0 : 420);
-      const last = i === t.steps.length - 1;
+      const last = i === tr.steps.length - 1;
+      const back = this.rtl ? '→' : '←', fwd = this.rtl ? '←' : '→';
       this.show_({ id: 'tour', prio: 'user', sticky: true, noFoot: true, mood: last ? 'happy' : 'helping',
-        tag: `${i + 1} / ${t.steps.length}`, progress: (i + 1) / t.steps.length,
+        tag: `${i + 1} / ${tr.steps.length}`, progress: (i + 1) / tr.steps.length,
         text: `${el.dataset.lumiTitre ? `<b>${esc(el.dataset.lumiTitre)}</b><br>` : ''}${el.dataset.lumiTexte || ''}`,
         actions: [
-          ...(i > 0 ? [{ label: '← Précédent', run: () => { this.tourGo(i - 1); return true; } }] : []),
-          { label: last ? 'Terminer ✓' : 'Suivant →', primary: true, run: () => { this.tourGo(i + 1); return true; } },
-          ...(!last ? [{ label: 'Passer', run: () => { this.endTour(); return true; } }] : []),
+          ...(i > 0 ? [{ label: `${back} ${t.prev}`, run: () => { this.tourGo(i - 1); return true; } }] : []),
+          { label: last ? t.done : `${t.next} ${fwd}`, primary: true, run: () => { this.tourGo(i + 1); return true; } },
+          ...(!last ? [{ label: t.skip, run: () => { this.endTour(); return true; } }] : []),
         ] });
       setTimeout(() => this.$.actions.querySelector('.primary')?.focus({ preventScroll: true }), 30);
     }
 
     tourPlace(moveBot) {
-      const t = this.tourState;
-      if (!t) return;
-      const r = t.steps[t.i].getBoundingClientRect(), pad = 8;
-      Object.assign(t.spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+      const tr = this.tourState;
+      if (!tr) return;
+      const r = tr.steps[tr.i].getBoundingClientRect(), pad = 8;
+      Object.assign(tr.spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
       if (!moveBot) return;
-      // Lumi vole à côté de l'élément : à droite si possible, sinon à gauche, sinon dessous
-      const w = 84, h = 92;
-      let x = r.right + 16, y = r.top + r.height / 2 - h / 2;
-      if (x + w > innerWidth - 8) x = r.left - w - 16;
-      if (x < 8) { x = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8); y = r.bottom + 16; if (y + h > innerHeight) y = r.top - h - 16; }
+      // Lumi vole à côté de l'élément : côté fin de lecture si possible, sinon l'autre, sinon dessous
+      const w = 84, h = 92, rtl = this.rtl;
+      let x = rtl ? r.left - w - 16 : r.right + 16, y = r.top + r.height / 2 - h / 2;
+      if (!rtl && x + w > innerWidth - 8) x = r.left - w - 16;
+      if (rtl && x < 8) x = r.right + 16;
+      if (x < 8 || x + w > innerWidth - 8) { x = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8); y = r.bottom + 16; if (y + h > innerHeight) y = r.top - h - 16; }
       this.moveTo(x, y, true);
-      this.lookAtEl(t.steps[t.i]);
+      this.lookAtEl(tr.steps[tr.i]);
     }
 
     endTour(done) {
-      const t = this.tourState;
-      if (!t) return;
-      t.spot.remove();
-      removeEventListener('scroll', t.onMove);
-      removeEventListener('resize', t.onMove);
+      const tr = this.tourState;
+      if (!tr) return;
+      tr.spot.remove();
+      removeEventListener('scroll', tr.onMove);
+      removeEventListener('resize', tr.onMove);
       this.tourState = null;
       this.closeBubble();
-      this.moveTo(t.home.x, t.home.y, true);
-      if (done) setTimeout(() => { this.toast('Et voilà ! Je retourne dans mon coin. Clique-moi si besoin. 😊'); this.confetti(); }, 500);
-      t.prevFocus?.focus?.({ preventScroll: true });
+      this.moveTo(tr.home.x, tr.home.y, true);
+      if (done) setTimeout(() => { this.toast(this.t.tourEnd); this.confetti(); }, 500);
+      tr.prevFocus?.focus?.({ preventScroll: true });
+      this.dispatchEvent(new CustomEvent('lumi:tour', { bubbles: true, detail: { active: false } }));
     }
   }
 

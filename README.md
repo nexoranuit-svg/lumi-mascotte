@@ -1,131 +1,136 @@
-# ✦ Lumi — la mascotte qui aide sans déranger
+# ✦ Lumi — la mascotte qui aide sans jamais déranger
 
-> **Défi CESI Arras · Nuit de l'Info 2026 — « Réinventer la mascotte de l'interface »**
+> **Nuit de l'Info 2026 · Défi proposé par CESI Arras : « Réinventer la mascotte de l'interface »**
+>
+> 🌐 Démo en ligne : **https://nexoranuit-svg.github.io/lumi-mascotte/** · disponible en 🇫🇷 français, 🇬🇧 anglais et العربية (RTL)
 
-Lumi est une petite créature-lanterne originale qui vit dans un coin de l'application.
-Elle **observe le contexte** et n'intervient **que lorsque l'utilisateur semble bloqué**.
-Chaque intervention est **explicable, désactivable et respectueuse** de l'utilisateur.
+Lumi est une petite créature-lanterne originale qui vit dans un coin de l'interface.
+Elle **comprend le contexte** de la page, n'intervient **que lorsque l'utilisateur en a vraiment besoin**,
+**explique toujours pourquoi** elle apparaît, et **obéit** : silence, calme, interactif, masquée — au choix de l'utilisateur.
 
 ---
 
-## 🎯 Réponse au sujet
+## 🎯 Réponse au défi
 
-| Exigence du défi | Ce que fait Lumi |
-|---|---|
-| **Utilité réelle** | Messages déclenchés par des signaux concrets : erreur de saisie, hésitation sur un champ, clics de frustration, défilement perdu, coupure réseau, retour après absence. |
-| **Contexte** | Lumi lit la page : libellés des champs, règles de validation HTML5, bouton désactivé et champs manquants, sections de la page. |
-| **Personnalité** | Personnage SVG animé avec 9 émotions (joie, réflexion, sommeil, confusion, aide, inquiétude, surprise, clin d'œil, fête), transitions fluides, yeux et corps qui réagissent à la souris, ampoule-antenne expressive. |
-| **Contrôle utilisateur** | 3 niveaux (Muet / Discret / Bavard), « Pourquoi ce message ? », « Ne plus me le dire », déplaçable, cachable (`Alt + L`), mémoire réinitialisable. |
-| **Personnage original** | Créé pour l'occasion, aucune reprise de personnage protégé. |
-| **IA optionnelle** | Aucune IA : moteur de règles prévisible, instantané, sans aucune donnée envoyée. |
-
-## 🧠 Comportements contextuels
-
-| Déclencheur | Signal détecté | Réaction de Lumi |
+| Attendu | Ce que fait Lumi | Où le vérifier |
 |---|---|---|
-| Erreur de saisie | champ invalide à la sortie | Phrase humaine (« Il manque l'arobase @ ») + bouton **Corriger** |
-| Hésitation | focus > 12 s sans saisie | Indice personnalisé (`data-lumi-aide`) |
-| Clics de frustration | 4 clics en < 1,4 s au même endroit | Explique **pourquoi** le bouton est grisé et **quels champs** manquent + **M'y emmener** |
-| Utilisateur perdu | ≥ 4 allers-retours de défilement en 8 s | Raccourcis vers les sections |
-| Envoi raté | formulaire soumis avec erreurs | « 3 champs à revoir : … » + **Aller au premier** |
-| Succès | formulaire validé | Félicitations + confettis |
-| Réseau | `offline` / `online` | Rassure : la saisie n'est pas perdue |
-| Retour d'absence | onglet quitté > 1 min | Propose de reprendre au champ en cours |
-| Inactivité | 45 s sans action | S'endort **sans parler** |
-| Il est tard | après 23 h | Rappel de boire de l'eau 🌙 (clin d'œil Nuit de l'Info) |
-| Easter egg | code Konami | Danse 🕺 |
+| Personnage original | Lanterne SVG dessinée pour le projet : 9 émotions, sourcils, bras, ampoule-antenne expressive | Section « Découvrir » |
+| Interaction contextuelle réelle | 9 situations détectées par un moteur de règles local (tableau ci-dessous) | « Fonctionnement » → boutons « Tester » |
+| Aide utile | Messages courts + action concrète (« Corriger », « M'y emmener », raccourcis) | « Essayer » |
+| Ne pas déranger | Limiteur de fréquence, pastille d'attente, **aucune interruption pendant la frappe** | Journal du moteur en direct |
+| Contrôle utilisateur | 3 modes, « Ne plus me le dire », masquer / rappeler, déplacer / replacer, animations on/off | Console « Contrôle », réglages de Lumi |
+| Accessibilité | Clavier complet, lecteurs d'écran, mouvement réduit, RTL, contrastes AA | « Confiance » |
+| Vie privée | Zéro requête réseau, rien du formulaire stocké, stockage local affiché et effaçable | « Confiance » (preuves en direct) |
+| IA optionnelle | Aucune IA : règles prévisibles, explicables, instantanées | — |
 
-## 🤫 Le limiteur : pourquoi Lumi n'est pas Clippy
+## 🧠 Le moteur de contexte
 
-Chaque message a une **priorité** (`low`, `normal`, `high`, `user`). Le mode choisi décide :
+| # | Situation | Signal observé | Réaction |
+|---|---|---|---|
+| 1 | Clics de frustration | 4 clics < 1,4 s au même endroit | Explique le blocage : bouton grisé **et champs manquants**, zone inerte, chargement |
+| 2 | Hésitation | Curseur immobile 12 s dans un champ | Indice propre au champ (`data-lumi-aide`) |
+| 3 | Erreur de saisie | Champ invalide à la sortie | Erreur HTML5 traduite en phrase claire + « Corriger » |
+| 4 | Formulaire difficile | Même champ refusé 2 fois, ou vidé/réécrit plusieurs fois | Explication détaillée + exemple valide (`data-lumi-exemple`) |
+| 5 | Recherche dans la page | 4 inversions de défilement en 8 s | Raccourcis vers les sections |
+| 6 | Connexion perdue / rétablie | Événements `offline` / `online` | Rassure, la saisie reste dans la page |
+| 7 | Retour d'absence | Onglet quitté > 1 min | Propose de reprendre au champ en cours |
+| 8 | Inactivité | 45 s sans action | S'endort sans un mot |
+| 9 | Besoin de repères | Survol prolongé (`data-lumi-astuce`), menu « Que puis-je faire ici ? » | Explique la fonction, liste les sections, visite guidée |
 
-- **Muet** : Lumi ne parle que si on le clique. Les conseils importants s'accumulent dans une **pastille**.
-- **Discret** *(par défaut)* : au plus un conseil spontané toutes les 45 s ; les astuces futiles sont ignorées.
-- **Bavard** : astuces et encouragements, toutes les 9 s maximum.
+**Décision** : chaque message a une priorité (`low`, `normal`, `high`, `user`). Selon le mode :
 
-Les messages déjà vus ne sont pas répétés, un message moins important n'en coupe jamais un plus important,
-et Lumi **ne déplace jamais le focus** sans action de l'utilisateur.
+- **Silence** — ne parle que si on la clique ; les conseils attendent dans une pastille.
+- **Calme** *(défaut)* — au plus un conseil spontané toutes les 45 s ; le futile est ignoré.
+- **Interactif** — astuces au survol et encouragements, 9 s minimum entre deux conseils.
 
-## 🎨 Design du site de démonstration
+Règle d'or : **tant que l'utilisateur tape, les conseils non urgents attendent une pause de 2,5 s** (seuls erreurs et blocages passent). Un message moins important n'en coupe jamais un plus important, et Lumi ne déplace jamais le focus d'elle-même.
 
-- Identité futuriste : Midnight Blue, Violet, Electric Cyan, glassmorphism, dégradés lumineux.
-- Hero immersif : particules lumineuses (canvas), orbites, halo, parallaxe à la souris, textes qui apparaissent progressivement.
-- « Découvrir Lumi » : onde de choc + gerbe de particules + orbe de lumière qui rejoint la mascotte, puis visite guidée.
-- Sélecteur d'émotions dans le hero : la grande Lumi (`<lumi-avatar>`) **et** la mascotte flottante réagissent.
-- Section « Essayer » : missions qui se cochent **à partir des vrais événements** de Lumi, journal du moteur de contexte en direct, jauge de progression, force du mot de passe.
-- Scénarios jury : cartes filtrables, scénarios essentiels mis en avant, bouton « Tester le scénario » qui passe par le vrai moteur (vrais `pointerdown`, vrai délai d'hésitation…).
-- Intégration : onglets de code avec coloration syntaxique maison et bouton Copier.
-- Thème clair / sombre mémorisé, navbar en verre au défilement, menu mobile, aucune bibliothèque externe (hors polices).
+## 🌍 Trois langues
+
+- Français (par défaut), anglais, arabe avec **mise en page RTL complète** (propriétés CSS logiques, position de Lumi en bas à gauche, flèches de la visite inversées).
+- Tout est traduit : site, messages de Lumi, réglages, erreurs de formulaire, scénarios, journal.
+- La langue est conservée (`localStorage` + paramètre `?lang=fr|en|ar` pour partager un lien).
+- Lumi suit automatiquement `<html lang>` : aucune configuration pour l'intégrateur.
+
+## 🔒 Vie privée — vérifiable
+
+- `lumi.js` ne contient **aucun appel réseau** ; les polices sont **hébergées avec le site** (aucune ressource tierce). La page affiche en direct le nombre de requêtes fetch/XHR/beacon : **0**.
+- Lumi lit la **validité** et la **longueur** des champs, jamais leur contenu ; rien du formulaire n'est stocké.
+- Seules ces clés sont écrites en `localStorage`, affichées en clair dans la page et effaçables d'un clic :
+  - `lumi:v1` — mode, animations, masquage, position, messages bannis, astuces vues, nombre de visites
+  - `lumi-site-theme`, `lumi-site-lang` — thème et langue du site
 
 ## ♿ Accessibilité
 
-- Navigable entièrement au clavier : `Tab`, `Entrée`, flèches pour le déplacer, `Échap` pour fermer, `Alt + L` pour cacher.
-- Bulle en `aria-live="polite"`, boutons étiquetés, menu en `role="dialog"`.
-- `prefers-reduced-motion` respecté, plus un interrupteur « Animations » dans les réglages.
-- Thème sombre automatique ; responsive jusqu'à 320 px.
-
-## 🔒 Vie privée
-
-Pas de réseau, pas de cookie, pas d'IA, pas de traceur. Seules les préférences (mode, position, messages masqués) sont gardées en `localStorage`.
+Clavier complet (`Tab`, `Entrée`, flèches pour déplacer Lumi, `Échap`, `Alt + L` pour masquer/rappeler), `aria-live` poli,
+rôles ARIA (onglets, radiogroup, switch, dialog), `prefers-reduced-motion` respecté partout, interrupteur « Animations »
+qui coupe aussi celles de la page. Audit **axe-core : 0 violation WCAG 2 A/AA** (FR, EN, AR · thèmes clair et sombre · Lumi ouverte, réglages, message, masquée).
 
 ---
 
-## ⚙️ Intégration dans l'application
+## ⚙️ Intégrer Lumi dans une application
 
 ```html
 <script src="lumi.js" defer></script>
 ```
 
-C'est tout : la balise `<lumi-mascotte>` est ajoutée automatiquement. Pour enrichir le contexte :
+La balise `<lumi-mascotte>` est ajoutée automatiquement. Pour enrichir le contexte :
 
 ```html
-<!-- Indice si l'utilisateur hésite / message d'erreur sur mesure -->
 <input name="cp" pattern="\d{5}" required
        data-lumi-aide="5 chiffres, par ex. 62000"
-       data-lumi-erreur="Un code postal contient exactement 5 chiffres.">
-
-<!-- Astuce affichée après un survol prolongé -->
+       data-lumi-erreur="Un code postal contient exactement 5 chiffres."
+       data-lumi-exemple="62000">
 <button data-lumi-astuce="Ce bouton exporte en PDF.">Exporter</button>
-
-<!-- Étapes de la visite guidée -->
-<section data-lumi-etape="1" data-lumi-titre="Tableau de bord" data-lumi-texte="Tout commence ici.">
-
-<!-- Message de réussite d'un formulaire -->
-<form data-lumi-succes="Demande envoyée ! 🎉">
-
-<!-- Explication en cas de clics répétés -->
-<button disabled data-lumi-pourquoi="Disponible après validation de votre dossier.">Payer</button>
+<button disabled data-lumi-pourquoi="Disponible après validation du dossier.">Payer</button>
+<form data-lumi-succes="Demande envoyée ! 🎉">…</form>
+<section data-lumi-section="Tableau de bord" data-lumi-etape="1" data-lumi-titre="…" data-lumi-texte="…">
 ```
 
 ### API JavaScript
 
 ```js
-Lumi.say('Bonjour !', { mood: 'happy', actions: [{ label: 'OK' }] });
-Lumi.suggest({ id: 'nouveaute', prio: 'normal', text: '…', reason: '…', once: 'forever' });
-Lumi.mood('thinking');          // idle | happy | thinking | sleepy | confused | helping | worried | surprised | wink
-Lumi.startTour();
-Lumi.addEventListener('lumi:message', (e) => console.log(e.detail));
+Lumi.say('Bonjour !', { mood: 'happy' });                 // message immédiat
+Lumi.suggest({ id, prio: 'normal', text, reason });       // conseil soumis au limiteur
+Lumi.mood('thinking');   // idle | happy | thinking | helping | confused | worried | surprised | sleepy | wink
+Lumi.setMode('muet' | 'discret' | 'bavard');  Lumi.setAnim(false);
+Lumi.hide();  Lumi.show();  Lumi.recenter();  Lumi.startTour();  Lumi.forget();
+// Événements : lumi:message, lumi:deferred, lumi:queued, lumi:mode, lumi:anim,
+//              lumi:visibility, lumi:settings, lumi:mood, lumi:tour, lumi:ready
 ```
 
-### Personnalisation
+Personnalisation : `lumi-mascotte { --lumi-accent; --lumi-light; --lumi-deep; --lumi-cyan; --lumi-size; --lumi-font }`,
+attributs `theme="light|dark"`, `lang="fr|en|ar"`, `hesitation="8000"`.
+Le personnage seul est disponible via `<lumi-avatar mood="helping">`.
 
-```css
-lumi-mascotte { --lumi-accent: #000091; --lumi-light: #8b8bff; --lumi-deep: #00006d; --lumi-size: 72px; }
+## 📁 Structure
+
+```
+index.html               Site de démonstration (6 sections)
+lumi.js                  <lumi-mascotte> + <lumi-avatar> — un fichier, aucune dépendance
+assets/site.css          Design du site (propriétés logiques → RTL natif)
+assets/site.js           Langues, thème, démonstrations reliées au vrai moteur
+assets/i18n.js           Textes du site (FR / EN / AR)
+assets/fonts/            Inter, Space Grotesk, IBM Plex Sans Arabic (licence OFL)
+lumi-demo-autonome.html  Tout le site en un seul fichier (généré)
+tools/build-standalone.py  Régénère le fichier autonome
 ```
 
-Attributs : `theme="light|dark"`, `hesitation="8000"` (délai d'hésitation en ms).
+## ✅ Tests réalisés
 
-## 📁 Fichiers
-
-- `lumi.js` — `<lumi-mascotte>` (la mascotte) et `<lumi-avatar>` (le personnage seul), un seul fichier sans dépendance
-- `index.html` — page de démonstration + scénarios pour le jury
-- `lumi-demo-autonome.html` — la démo en **un seul fichier** (à ouvrir directement ou héberger)
+Parcours automatisé (Playwright) — **75/75** vérifications, **0 erreur JavaScript**, sur le site et le fichier autonome :
+les 9 scénarios (depuis le tableau et la console), différé pendant la frappe, champ réécrit, clics sur bouton grisé,
+3 modes synchronisés dans les deux sens, animations, masquer/rappeler (bouton et `Alt + L`), glisser-déposer et replacer,
+missions, journal, envoi du formulaire, visite guidée (6 étapes), compteur réseau, stockage affiché et effacé, copie,
+thème, liens, FR/EN/AR, RTL (position, flèches), persistance de la langue, mobile 390 px sans défilement horizontal,
+mouvement réduit. Poids total de la page : ~350 Ko polices comprises.
 
 ## 🎬 Démo jury en 2 minutes
 
-1. Ouvrir la page → message d'accueil → **Visite guidée** (5 étapes, Lumi vole vers chaque élément).
-2. Formulaire : taper `marie.dupont` dans l'e-mail → erreur humanisée.
-3. Cliquer 4× sur « Créer mon compte » grisé → Lumi liste les champs manquants.
-4. Ouvrir les réglages → **Muet** → provoquer une erreur → la pastille apparaît au lieu d'interrompre.
-5. Cliquer « Pourquoi ce message ? » → transparence totale.
-6. `Alt + L` pour le cacher, `Alt + L` pour le faire revenir.
+1. Ouvrir le site → message d'accueil de Lumi → **Visite guidée**.
+2. **Découvrir** : cliquer les émotions, la vraie Lumi réagit aussi.
+3. **Fonctionnement** : bouton « Tester » sur « Clics de frustration », puis « Formulaire difficile ».
+4. **Essayer** : taper vite dans un champ → le journal montre « conseil différé ». Passer en **Silence**, provoquer une erreur → pastille.
+5. Cliquer « Pourquoi ce message ? », puis `Alt + L` pour masquer et le bouton « Afficher Lumi » pour la rappeler.
+6. Changer de langue → **العربية** : tout bascule en RTL, Lumi parle arabe.
+7. **Confiance** : 0 requête réseau, stockage visible, « Effacer mes données ».
