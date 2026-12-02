@@ -18,7 +18,7 @@ def js(path):
 
 html = re.sub(r'\s*<link rel="preload"[^>]+>', '', html)
 html = html.replace('<link rel="stylesheet" href="assets/site.css">', '<style>\n' + css + '\n</style>')
-scripts = ('<script src="assets/i18n.js" defer></script>\n<script src="lumi.js" defer></script>\n'
+scripts = ('<script src="assets/i18n.js" defer></script>\n<script src="lumi.js" charset="utf-8" defer></script>\n'
            '<script src="assets/site.js" defer></script>')
 assert scripts in html, 'balises <script> introuvables'
 # les scripts inline ne peuvent pas être « defer » : on les exécute après le chargement du DOM, dans l'ordre

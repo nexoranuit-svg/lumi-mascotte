@@ -154,7 +154,7 @@
       srFail: 'La transcription a échoué. Ton message vocal est gardé ci-dessous : tu peux l\'écouter ou écrire ta question.',
       clipOnly: 'Message enregistré (sans transcription). Écris-moi ta question pour que je puisse t\'aider.',
       voiceLabel: 'Lire mes messages à voix haute',
-      chips: ['Que puis-je faire ici ?', 'Pourquoi le bouton est grisé ?', 'Emmène-moi au projet', 'Tais-toi'],
+      chips: ['Que puis-je faire ici ?', 'Pourquoi le bouton est grisé ?', 'Emmène-moi aux scénarios', 'Tais-toi'],
       rGreet: 'Salut ! 👋 Je suis là si tu as besoin. Demande-moi de t\'aider, de t\'emmener quelque part ou de changer de mode.',
       rWho: 'Je suis <b>Lumi</b>, une petite lanterne qui aide sans déranger. Je comprends ce qui se passe sur la page et je n\'interviens que si tu bloques.',
       rThanks: 'Avec plaisir ! 😊', rJoke: 'Pourquoi les lanternes ne mentent jamais ? Parce qu\'elles sont toujours <b>transparentes</b>. 💡',
@@ -167,6 +167,12 @@
       rNoProblem: 'Je ne vois pas d\'erreur sur cette page pour l\'instant. Dis-moi ce qui ne marche pas, ou clique 4 fois sur l\'élément qui bloque : je regarderai.',
       rUnknown: 'Je n\'ai pas bien compris. 🤔 Je peux t\'aider sur cette page, expliquer une erreur, t\'emmener à une section, changer de mode ou me cacher.',
       tagAnswer: 'réponse',
+
+      stReady: 'Prête', stListening: 'En écoute', stSpeaking: 'Lumi parle', stPreview: 'À vérifier',
+      previewHint: 'Écoute ton message, corrige le texte si besoin, puis envoie-le.', heardLabel: 'Ce que j\'ai compris (modifiable)',
+      sendVoice: 'Envoyer', rerecord: 'Réenregistrer', discard: 'Effacer', playClip: 'Écouter mon message', pauseClip: 'Mettre en pause',
+      captionLabel: 'Lumi dit', ttsPause: 'Pause', ttsResume: 'Reprendre', ttsStop: 'Arrêter', ttsReplay: 'Réécouter',
+      repliesOn: 'Réponses vocales activées', repliesOff: 'Réponses vocales coupées', clipReceived: 'J\'ai bien reçu ton message vocal, mais je ne peux pas le transcrire ici. Écris-moi ta question et je t\'aide tout de suite.',
     },
     en: {
       q: (s) => `“${s}”`,
@@ -261,7 +267,7 @@
       srFail: 'Transcription failed. Your voice message is kept below: you can play it or type your question.',
       clipOnly: 'Message recorded (no transcription). Type your question so I can help.',
       voiceLabel: 'Read my messages aloud',
-      chips: ['What can I do here?', 'Why is the button greyed out?', 'Take me to the project', 'Be quiet'],
+      chips: ['What can I do here?', 'Why is the button greyed out?', 'Take me to the scenarios', 'Be quiet'],
       rGreet: 'Hi! 👋 I\'m here if you need me. Ask me to help, take you somewhere or change my mode.',
       rWho: 'I\'m <b>Lumi</b>, a little lantern that helps without getting in the way. I understand what\'s happening on the page and only step in when you\'re stuck.',
       rThanks: 'You\'re welcome! 😊', rJoke: 'Why do lanterns never lie? Because they\'re always <b>transparent</b>. 💡',
@@ -274,6 +280,12 @@
       rNoProblem: 'I don\'t see any error on this page right now. Tell me what isn\'t working, or click the blocking element 4 times: I\'ll take a look.',
       rUnknown: 'I didn\'t quite get that. 🤔 I can help with this page, explain an error, take you to a section, change my mode or hide.',
       tagAnswer: 'answer',
+
+      stReady: 'Ready', stListening: 'Listening', stSpeaking: 'Lumi is speaking', stPreview: 'Review',
+      previewHint: 'Listen to your message, fix the text if needed, then send it.', heardLabel: 'What I understood (editable)',
+      sendVoice: 'Send', rerecord: 'Record again', discard: 'Delete', playClip: 'Play my message', pauseClip: 'Pause',
+      captionLabel: 'Lumi says', ttsPause: 'Pause', ttsResume: 'Resume', ttsStop: 'Stop', ttsReplay: 'Replay',
+      repliesOn: 'Spoken replies on', repliesOff: 'Spoken replies off', clipReceived: 'I received your voice message, but I can\'t transcribe it here. Type your question and I\'ll help right away.',
     },
     ar: {
       q: (s) => `«${s}»`,
@@ -368,7 +380,7 @@
       srFail: 'تعذّر التفريغ النصي. رسالتك الصوتية محفوظة أدناه: يمكنك الاستماع إليها أو كتابة سؤالك.',
       clipOnly: 'سُجّلت الرسالة (دون تفريغ نصي). اكتب لي سؤالك لأتمكن من مساعدتك.',
       voiceLabel: 'قراءة رسائلي بصوت عالٍ',
-      chips: ['ماذا يمكنني أن أفعل هنا؟', 'لماذا الزر معطّل؟', 'خذني إلى المشروع', 'اصمتي'],
+      chips: ['ماذا يمكنني أن أفعل هنا؟', 'لماذا الزر معطّل؟', 'خذني إلى السيناريوهات', 'اصمتي'],
       rGreet: 'مرحباً! 👋 أنا هنا إن احتجتني. اطلب مني المساعدة، أو أن آخذك إلى مكان ما، أو أن أغيّر وضعي.',
       rWho: 'أنا <b>لومي</b>، فانوس صغير يساعد دون أن يزعج. أفهم ما يحدث في الصفحة ولا أتدخل إلا عندما تتعثر.',
       rThanks: 'بكل سرور! 😊', rJoke: 'لماذا لا تكذب الفوانيس أبداً؟ لأنها دائماً <b>شفافة</b>. 💡',
@@ -381,6 +393,12 @@
       rNoProblem: 'لا أرى أي خطأ في هذه الصفحة حالياً. أخبرني بما لا يعمل، أو انقر 4 مرات على العنصر المعطّل وسألقي نظرة.',
       rUnknown: 'لم أفهم جيداً. 🤔 يمكنني مساعدتك في هذه الصفحة، أو شرح خطأ، أو أخذك إلى قسم، أو تغيير وضعي، أو الاختفاء.',
       tagAnswer: 'رد',
+
+      stReady: 'جاهزة', stListening: 'تستمع', stSpeaking: 'لومي تتحدث', stPreview: 'للمراجعة',
+      previewHint: 'استمع إلى رسالتك، وصحّح النص إن لزم، ثم أرسلها.', heardLabel: 'ما فهمته (قابل للتعديل)',
+      sendVoice: 'إرسال', rerecord: 'إعادة التسجيل', discard: 'حذف', playClip: 'الاستماع إلى رسالتي', pauseClip: 'إيقاف مؤقت',
+      captionLabel: 'لومي تقول', ttsPause: 'إيقاف مؤقت', ttsResume: 'متابعة', ttsStop: 'إيقاف', ttsReplay: 'إعادة الاستماع',
+      repliesOn: 'الردود الصوتية مفعّلة', repliesOff: 'الردود الصوتية متوقفة', clipReceived: 'وصلتني رسالتك الصوتية، لكن لا يمكنني تفريغها هنا. اكتب لي سؤالك وسأساعدك فوراً.',
     },
   };
   const langOf = (el) => {
@@ -431,6 +449,9 @@
         <stop offset="45%" stop-color="var(--lumi-bulb)"/>
         <stop offset="100%" stop-color="var(--lumi-bulb)" stop-opacity="0"/>
       </radialGradient>
+      <radialGradient id="lumiIris" cx="40%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#b9a8ff"/><stop offset="55%" stop-color="#6a4ff0"/><stop offset="100%" stop-color="#2a1b86"/>
+      </radialGradient>
       <radialGradient id="lumiAura" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="var(--lumi-cyan)" stop-opacity=".38"/>
         <stop offset="55%" stop-color="var(--lumi-accent)" stop-opacity=".16"/>
@@ -458,11 +479,11 @@
         <path class="brow brow-l" d="M39 46 Q47 42 55 46"/>
         <path class="brow brow-r" d="M65 46 Q73 42 81 46"/>
         <g class="eye eye-l">
-          <g class="open"><ellipse class="white" cx="47" cy="62" rx="9" ry="11"/><circle class="pupil" cx="47" cy="63" r="5.2"/><circle class="spark" cx="49.2" cy="60" r="1.7"/></g>
+          <g class="open"><ellipse class="white" cx="47" cy="62" rx="9" ry="11"/><circle class="iris" cx="47" cy="63" r="6" fill="url(#lumiIris)"/><circle class="pupil" cx="47" cy="63" r="3.1"/><circle class="spark" cx="49.2" cy="60.2" r="1.8"/><circle class="spark spark2" cx="45" cy="65.6" r=".8"/></g>
           <path class="joy" d="M39 65 Q47 55 55 65"/><path class="lid" d="M39 62 Q47 68 55 62"/>
         </g>
         <g class="eye eye-r">
-          <g class="open"><ellipse class="white" cx="73" cy="62" rx="9" ry="11"/><circle class="pupil" cx="73" cy="63" r="5.2"/><circle class="spark" cx="75.2" cy="60" r="1.7"/></g>
+          <g class="open"><ellipse class="white" cx="73" cy="62" rx="9" ry="11"/><circle class="iris" cx="73" cy="63" r="6" fill="url(#lumiIris)"/><circle class="pupil" cx="73" cy="63" r="3.1"/><circle class="spark" cx="75.2" cy="60.2" r="1.8"/><circle class="spark spark2" cx="71" cy="65.6" r=".8"/></g>
           <path class="joy" d="M65 65 Q73 55 81 65"/><path class="lid" d="M65 62 Q73 68 81 62"/>
         </g>
         <ellipse class="cheek" cx="36" cy="78" rx="5.5" ry="3"/>
@@ -497,7 +518,10 @@
   .arm-l, .arm-l .hand { transform-origin: 27px 67px; } .arm-r, .arm-r .hand { transform-origin: 93px 67px; }
   .shine { fill: rgba(255,255,255,.5); } .shine2 { fill: rgba(255,255,255,.7); }
   .white { fill: #fff; }
-  .pupil { fill: var(--lumi-ink); transition: transform .15s ease-out; }
+  .pupil { fill: var(--lumi-ink); transition: transform .18s cubic-bezier(.3,.7,.4,1); }
+  .iris { transition: transform .18s cubic-bezier(.3,.7,.4,1); }
+  .white { filter: drop-shadow(0 1px 0 rgba(35,24,122,.25)); }
+  .spark2 { opacity: .8; }
   .spark { fill: #fff; transition: transform .15s ease-out; }
   .eye { transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.3,1.3,.5,1); }
   .open { transition: opacity .2s; }
@@ -515,6 +539,8 @@
   .lean { transform-origin: 60px 112px; transform: translate(calc(var(--lx, 0) * 2px), calc(var(--ly, 0) * 1.5px)) rotate(calc(var(--lx, 0) * 5deg)); transition: transform .6s cubic-bezier(.2,.8,.3,1); }
   .face { transform: translate(calc(var(--lx, 0) * 2.6px), calc(var(--ly, 0) * 2px)); transition: transform .4s ease-out; }
   .float { animation: float 3.8s ease-in-out infinite; }
+  .blob, .rim { transform-origin: 60px 112px; animation: breath 3.8s ease-in-out infinite; }
+  @keyframes breath { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(.985, 1.018); } }
   .react { transform-origin: 60px 110px; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
 
   @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
@@ -540,7 +566,7 @@
   /* --- Réflexion --- */
   [data-mood="thinking"] .brow-r { opacity: 1; transform: translateY(-3px) rotate(-8deg); }
   [data-mood="thinking"] .brow-l { opacity: 1; transform: translateY(1px); }
-  [data-mood="thinking"] .pupil, [data-mood="thinking"] .spark { transform: translate(2.6px, -3px) !important; }
+  [data-mood="thinking"] .pupil, [data-mood="thinking"] .iris, [data-mood="thinking"] .spark { transform: translate(2.6px, -3px) !important; }
   [data-mood="thinking"] .arm-r { transform: translate(-13px, 11px) rotate(55deg); }
   [data-mood="thinking"] .react { transform: rotate(4deg); }
   [data-mood="thinking"] .bulb { animation: think 1.1s ease-in-out infinite; }
@@ -793,6 +819,78 @@
   .consent p { margin: 0; }
   .priv { margin: 10px 0 0; min-height: 0; }
 
+  /* Studio vocal */
+  .head .state { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 4px; padding: 2px 9px 2px 7px; border-radius: 99px; font-size: 11px; border: 1px solid var(--lumi-line); color: var(--lumi-muted); }
+  .head .state b { font-weight: 600; }
+  .head .state i { width: 7px; height: 7px; border-radius: 50%; background: var(--lumi-muted); }
+  .head .state[data-s="listening"] { color: #ff8fb1; border-color: rgba(255,92,138,.45); }
+  .head .state[data-s="listening"] i { background: #ff5c8a; animation: pulse 1s ease-in-out infinite; }
+  .head .state[data-s="speaking"] { color: var(--lumi-cyan); border-color: rgba(34,211,238,.45); }
+  .head .state[data-s="speaking"] i { background: var(--lumi-cyan); animation: pulse .7s ease-in-out infinite; }
+  .head .state[data-s="preview"] { color: #fbbf24; border-color: rgba(251,191,36,.45); }
+  .head .state[data-s="preview"] i { background: #fbbf24; }
+  .x.replies { margin-inline-start: auto; display: grid; place-items: center; }
+  .x.replies + .x { margin-inline-start: 0; }
+  .x.replies svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .x.replies .mute { display: none; }
+  .x.replies[aria-pressed="false"] .mute { display: inline; } .x.replies[aria-pressed="false"] .w1, .x.replies[aria-pressed="false"] .w2 { display: none; }
+  .caption { margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--lumi-line); background: var(--lumi-chip); }
+  .caption[hidden] { display: none; }
+  .caption.live { border-color: rgba(34,211,238,.45); box-shadow: 0 0 0 3px rgba(34,211,238,.08); }
+  .cap-head { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--lumi-muted); text-transform: uppercase; letter-spacing: .05em; }
+  .sw { display: flex; gap: 2px; align-items: center; height: 12px; }
+  .sw i { width: 3px; height: 12px; border-radius: 2px; background: var(--lumi-cyan); transform: scaleY(.25); }
+  .caption.live .sw i { animation: sw .9s ease-in-out infinite; }
+  .sw i:nth-child(2) { animation-delay: .15s !important; } .sw i:nth-child(3) { animation-delay: .3s !important; } .sw i:nth-child(4) { animation-delay: .45s !important; } .sw i:nth-child(5) { animation-delay: .6s !important; }
+  @keyframes sw { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+  .cap-t { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; }
+  .cap-t span { opacity: .45; transition: opacity .15s, color .15s; }
+  .cap-t span.said { opacity: 1; }
+  .caption.live .cap-t span.said:last-of-type { color: var(--lumi-strong); }
+  .cap-ctrl { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .ctl { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--lumi-line); background: var(--lumi-solid); color: var(--lumi-fg); font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 9px; cursor: pointer; transition: border-color .2s, transform .15s; }
+  .ctl:hover { border-color: var(--lumi-accent); } .ctl:active { transform: scale(.96); }
+  .ctl[hidden] { display: none; }
+  .ctl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ctl .ic-play { display: none; } .ctl.paused .ic-play { display: inline; } .ctl.paused .ic-pause { display: none; }
+  .ctl:focus-visible, .play:focus-visible, .heard:focus-visible { outline: 2px solid var(--lumi-cyan); outline-offset: 2px; }
+  .studio { padding: 6px 0 4px; }
+  .rec-row { display: flex; align-items: center; gap: 10px; }
+  .studio[data-s="preview"] .rec-row { opacity: .45; }
+  .mic .ic-stop { display: none; } .mic[aria-pressed="true"] .ic-stop { display: block; } .mic[aria-pressed="true"] .ic-mic { display: none; }
+  .mic .ic-stop { fill: currentColor; stroke: none; }
+  .wave, .pwave { flex: 1; display: flex; align-items: center; gap: 2px; height: 34px; min-width: 0; }
+  .wave i, .pwave i { flex: 1; height: 100%; max-width: 4px; border-radius: 2px; background: var(--lumi-line); transform: scaleY(.12); transition: transform .08s; }
+  .studio[data-s="rec"] .wave i { background: linear-gradient(var(--lumi-cyan), var(--lumi-accent)); }
+  .studio[data-s="idle"] .wave i { animation: idlewave 2.4s ease-in-out infinite; }
+  .wave i:nth-child(3n) { animation-delay: .3s !important; } .wave i:nth-child(3n+1) { animation-delay: .6s !important; }
+  @keyframes idlewave { 0%, 100% { transform: scaleY(.1); } 50% { transform: scaleY(.22); } }
+  .timer, .dur { flex: none; font: 600 12px ui-monospace, monospace; color: var(--lumi-muted); min-width: 34px; text-align: end; direction: ltr; }
+  .studio[data-s="rec"] .timer { color: #ff8fb1; }
+  .talk-status { margin: 8px 0 0; font-size: 13px; color: var(--lumi-muted); overflow-wrap: anywhere; }
+  .preview { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid rgba(251,191,36,.35); background: var(--lumi-chip); }
+  .preview[hidden] { display: none; }
+  .player { display: flex; align-items: center; gap: 10px; }
+  .play { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; display: grid; place-items: center; background: linear-gradient(135deg, #8b6cff, #5b3df5); }
+  .play:disabled { opacity: .4; cursor: not-allowed; }
+  .play svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .play .ic-pause { display: none; } .play.playing .ic-pause { display: inline; } .play.playing .ic-play { display: none; }
+  .play .ic-pause { fill: none; }
+  .pwave i { background: color-mix(in srgb, var(--lumi-accent) 40%, var(--lumi-line)); }
+  .pwave i.on { background: var(--lumi-cyan); }
+  .heard-l { display: block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--lumi-muted); }
+  .heard { display: block; width: 100%; margin-top: 4px; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--lumi-line); background: var(--lumi-solid); color: var(--lumi-fg); font: inherit; font-size: 14px; }
+  .pv-hint { margin: 6px 0 0; min-height: 0; }
+  .preview .actions { margin-top: 10px; }
+
+  /* Indicateurs portés par la mascotte elle-même */
+  .vw { position: absolute; top: 18%; inset-inline-end: -10px; display: flex; gap: 2px; align-items: center; height: 18px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .vw i { width: 3px; height: 18px; border-radius: 2px; background: var(--lumi-cyan); transform: scaleY(.3); }
+  :host([speaking]) .vw { opacity: 1; }
+  :host([speaking]) .vw i { animation: sw .7s ease-in-out infinite; }
+  .vw i:nth-child(2) { animation-delay: .12s !important; } .vw i:nth-child(3) { animation-delay: .24s !important; } .vw i:nth-child(4) { animation-delay: .36s !important; }
+  :host([listening]) .bot::before { content: ""; position: absolute; inset: 6% 2% 0; border-radius: 50%; border: 2px solid #ff5c8a; animation: ring 1.2s ease-out infinite; pointer-events: none; }
+
   /* Apparition / disparition */
   .bot.entering { animation: enter .8s cubic-bezier(.2,1.4,.4,1) both; }
   .bot.leaving { animation: leave .3s cubic-bezier(.5,0,.8,.3) both; pointer-events: none; }
@@ -865,6 +963,7 @@
         <button class="bot" aria-haspopup="dialog" aria-expanded="false">
           <span class="stage" data-mood="idle">${SVG}</span>
           <span class="badge" hidden></span>
+          <span class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
         <button class="revive" data-act="revive" hidden><span class="rv-dot" aria-hidden="true"></span><span class="rv-txt"></span><span class="badge rv-badge" hidden></span></button>
         <span class="sr" aria-live="assertive"></span>`;
@@ -873,7 +972,7 @@
       this.$ = { bubble: $('.bubble'), text: $('.text'), tag: $('.tag'), actions: $('.actions'), why: $('.why'), foot: $('.foot'),
         progress: $('.progress'), menu: $('.menu'), bot: $('.bot'), stage: $('.stage'), badge: $('.badge'),
         revive: $('.revive'), rvBadge: $('.rv-badge'), close: $('.bubble .x'),
-        mouth: $('.mouth'), pupils: [...this.root.querySelectorAll('.pupil, .spark')], svg: $('.svg'), live: $('.sr') };
+        mouth: $('.mouth'), pupils: [...this.root.querySelectorAll('.iris, .pupil, .spark')], svg: $('.svg'), live: $('.sr') };
 
       this.setAttribute('role', 'complementary');
       if (!this.store.anim) this.setAttribute('reduced', '');
@@ -1053,6 +1152,14 @@
         if (act === 'consent-no') return this.consent(false);
         if (act === 'chip') return this.ask(this.t.chips[+t.dataset.i]);
         if (act === 'say') return this.speak(this.talk.convo[+t.dataset.i]?.html || '');
+        if (act === 'send-voice') return this.sendVoice();
+        if (act === 'rerecord') return this.rerecord();
+        if (act === 'discard') return this.discardClip();
+        if (act === 'play-clip') return this.playClip();
+        if (act === 'tts-pause') return this.toggleSpeechPause();
+        if (act === 'tts-stop') return this.stopSpeaking();
+        if (act === 'tts-replay') return this.speak(this.talk.lastSpoken);
+        if (act === 'replies') return this.setReplies(!this.replies);
         if (act === 'cact') {
           const a = this.talk.convo[+t.dataset.i]?.actions?.[+t.dataset.j];
           if (a) { const keep = a.run?.(this); if (keep !== true) this.closeAll(); }
@@ -1559,6 +1666,7 @@
     closeAll(returnFocus) {
       const wasMenu = !this.$.menu.hidden;
       if (this._talk?.recording) this.stopRec(true);
+      this._clip?.pause();
       this.closeBubble();
       this.$.menu.hidden = true;
       this.$.bot.setAttribute('aria-expanded', 'false');
@@ -1620,7 +1728,7 @@
       try { localStorage.removeItem(STORE_KEY); } catch { /* ignoré */ }
       this.store = { mode: 'discret', banned: [], seen: [], pos: null, hidden: false, anim: true, voice: false, visits: 0 };
       this._talk?.convo.forEach((c) => c.url && URL.revokeObjectURL(c.url));
-      if (this._talk) this._talk.convo = [];
+      if (this._talk) { this._talk.convo = []; if (this._talk.preview?.url) URL.revokeObjectURL(this._talk.preview.url); this._talk.preview = null; this._talk.lastSpoken = ''; }
       try { window.speechSynthesis?.cancel(); } catch { /* ignoré */ }
       this.session.clear(); this.pending = []; this.updateBadge();
       this.removeAttribute('reduced'); this.setMasked(false, false); this.placeInitial();
@@ -1729,36 +1837,65 @@
     }
 
     /* ================================================================ */
-    /*  Conversation : message vocal ou question écrite                 */
+    /*  Studio vocal : message vocal ou question écrite                 */
     /*  - L'enregistrement reste en mémoire (Blob local), jamais envoyé  */
-    /*    par Lumi ni sauvegardé.                                       */
-    /*  - Transcription : sur l'appareil si le navigateur le permet ;   */
-    /*    sinon, uniquement après accord explicite (service du          */
-    /*    navigateur), ou enregistrement sans transcription.            */
+    /*    par Lumi ni sauvegardé. On peut l'écouter, corriger le texte,  */
+    /*    réenregistrer ou effacer AVANT de l'envoyer.                  */
+    /*  - Transcription : sur l'appareil si possible ; sinon, accord    */
+    /*    explicite (service du navigateur) ou pas de transcription.    */
     /*  - Compréhension : règles locales (aucune IA).                   */
-    /*  - Réponse : écrite + voix de synthèse du système.               */
+    /*  - Réponse : écrite + voix de synthèse du système, sous-titrée.  */
     /* ================================================================ */
     get talk() {
-      return (this._talk ||= { convo: [], recording: false, srMode: null, remoteOk: false, consentAsked: false });
+      return (this._talk ||= { convo: [], recording: false, srMode: null, remoteOk: false, consentAsked: false, levels: [], preview: null, speaking: false, lastSpoken: '' });
     }
-    get talkOpen() { return !this.$.menu.hidden && this.$.menu.dataset.view === 'talk'; }
+    get talkOpen() { return !!this.$ && !this.$.menu.hidden && this.$.menu.dataset.view === 'talk'; }
+    get replies() { return this.store.voiceReplies !== false; }
 
     openTalk() {
       const t = this.t, tk = this.talk;
       this.closeBubble();
       this.$.menu.dataset.view = 'talk';
       const canMic = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+      const bars = (n, cls) => `<div class="${cls}" aria-hidden="true">${'<i></i>'.repeat(n)}</div>`;
+      const spk = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg>';
       this.$.menu.innerHTML = `
         <div class="head"><span class="dot" aria-hidden="true"></span><span class="name">${t.talkTitle}</span>
+          <span class="state" data-s="ready"><i aria-hidden="true"></i><b>${t.stReady}</b></span>
+          <button class="x replies" data-act="replies" aria-pressed="${this.replies}" aria-label="${this.replies ? t.repliesOn : t.repliesOff}" title="${this.replies ? t.repliesOn : t.repliesOff}">${spk}</button>
           <button class="x" data-act="close" aria-label="${t.close}">×</button></div>
         <ol class="convo" aria-live="polite"></ol>
-        <div class="talk">
-          <button class="mic" data-act="mic" aria-pressed="false" aria-label="${t.micStart}" ${canMic ? '' : 'disabled'}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
-          </button>
-          <div class="talk-side">
-            <p class="talk-status" role="status">${canMic ? t.talkIdle : t.noMic}</p>
-            <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="caption" hidden>
+          <div class="cap-head"><span class="cap-l">${t.captionLabel}</span>${bars(5, 'sw')}</div>
+          <p class="cap-t"></p>
+          <div class="cap-ctrl">
+            <button class="ctl" data-act="tts-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M8 5v14M16 5v14"/><path class="ic-play" d="M7 5l12 7-12 7z"/></svg><span>${t.ttsPause}</span></button>
+            <button class="ctl" data-act="tts-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>${t.ttsStop}</span></button>
+            <button class="ctl" data-act="tts-replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg><span>${t.ttsReplay}</span></button>
+          </div>
+        </div>
+        <div class="studio" data-s="idle">
+          <div class="rec-row">
+            <button class="mic" data-act="mic" aria-pressed="false" aria-label="${t.micStart}" ${canMic ? '' : 'disabled'}>
+              <svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+              <svg class="ic-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+            </button>
+            ${bars(28, 'wave')}
+            <span class="timer" aria-hidden="true">0:00</span>
+          </div>
+          <p class="talk-status" role="status">${canMic ? t.talkIdle : t.noMic}</p>
+          <div class="preview" hidden>
+            <div class="player">
+              <button class="play" data-act="play-clip" aria-label="${t.playClip}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M7 5l12 7-12 7z"/><path class="ic-pause" d="M8 5v14M16 5v14"/></svg></button>
+              ${bars(28, 'pwave')}<span class="dur">0:00</span>
+            </div>
+            <label class="heard-l"><span>${t.heardLabel}</span><input class="heard" type="text" maxlength="200" autocomplete="off"></label>
+            <p class="hint pv-hint">${t.previewHint}</p>
+            <div class="actions">
+              <button class="btn primary" data-act="send-voice">${t.sendVoice}</button>
+              <button class="btn" data-act="rerecord">↻ ${t.rerecord}</button>
+              <button class="btn" data-act="discard">${t.discard}</button>
+            </div>
           </div>
         </div>
         <div class="consent" hidden><p>${t.consent}</p>
@@ -1769,24 +1906,20 @@
       this.$.menu.hidden = false;
       this.$.bot.setAttribute('aria-expanded', 'true');
       this.renderConvo();
+      if (tk.preview) this.showPreview(); // un message en attente d'envoi est conservé
+      if (tk.lastSpoken) this.renderCaption(tk.lastSpoken, tk.speaking ? -1 : Infinity);
+      this.setTalkState(tk.speaking ? 'speaking' : 'ready');
       this.detectSR().then(() => this.renderPrivacy());
       this.mood('happy', 900);
       this.$.menu.querySelector(canMic ? '.mic' : '.ask input')?.focus();
     }
 
-    /** Détermine comment la voix peut être transcrite : 'local' | 'downloadable' | 'remote' | 'none' */
+    /** Détermine comment la voix peut être transcrite : 'remote' (service du navigateur, après accord) ou 'none'.
+     *  Volontairement, aucune sonde « sur l'appareil » (SpeechRecognition.available / install) :
+     *  dans certaines versions de Chromium, cet appel fait planter l'onglet. La sécurité passe avant. */
     async detectSR() {
-      const tk = this.talk;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return (tk.srMode = 'none');
-      try {
-        if (typeof SR.available === 'function') {
-          const st = await SR.available({ langs: [this.t.bcp], processLocally: true });
-          if (st === 'available') return (tk.srMode = 'local');
-          if (st === 'downloadable' || st === 'downloading') return (tk.srMode = 'downloadable');
-        }
-      } catch { /* API sur l'appareil absente */ }
-      return (tk.srMode = 'remote');
+      return (this.talk.srMode = SR ? 'remote' : 'none');
     }
 
     renderPrivacy() {
@@ -1796,6 +1929,15 @@
     }
 
     setTalkStatus(txt) { const s = this.$.menu.querySelector('.talk-status'); if (s) s.textContent = txt; }
+
+    /** Indicateurs d'état : panneau (pastille) + mascotte elle-même (anneau d'écoute, ondes de parole) */
+    setTalkState(s) {
+      const t = this.t;
+      this.toggleAttribute('listening', s === 'listening');
+      this.toggleAttribute('speaking', s === 'speaking');
+      const chip = this.$.menu.querySelector('.state');
+      if (chip) { chip.dataset.s = s; chip.querySelector('b').textContent = { ready: t.stReady, listening: t.stListening, speaking: t.stSpeaking, preview: t.stPreview }[s]; }
+    }
 
     renderConvo() {
       const ol = this.$.menu.querySelector('.convo'); if (!ol) return;
@@ -1820,15 +1962,9 @@
     async toggleMic() {
       if (this.talk.recording) return this.stopRec();
       const tk = this.talk, t = this.t;
+      if (tk.preview) this.discardClip(true); // nouvel enregistrement = on remplace le brouillon
+      if (tk.srMode === null) await this.detectSR();
       // Transcription en ligne : on demande d'abord l'accord (une fois par session)
-      if (tk.srMode === 'downloadable') {
-        this.setTalkStatus(t.installing);
-        try {
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          tk.srMode = (await SR.install({ langs: [t.bcp], processLocally: true })) ? 'local' : 'remote';
-        } catch { tk.srMode = 'remote'; }
-        this.renderPrivacy();
-      }
       if (tk.srMode === 'remote' && !tk.consentAsked) {
         const c = this.$.menu.querySelector('.consent'); c.hidden = false;
         c.querySelector('.primary').focus();
@@ -1847,10 +1983,11 @@
 
     async startRec() {
       const tk = this.talk, t = this.t;
+      this.stopSpeaking();
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       catch (e) { this.setTalkStatus(e && e.name === 'NotAllowedError' ? t.micDenied : t.noMic); return; }
-      tk.stream = stream; tk.chunks = []; tk.transcript = ''; tk.srError = null; tk.recording = true;
+      tk.stream = stream; tk.chunks = []; tk.transcript = ''; tk.srError = null; tk.recording = true; tk.levels = []; tk.t0 = Date.now();
       try {
         tk.rec = new MediaRecorder(stream);
         tk.rec.ondataavailable = (e) => { if (e.data.size) tk.chunks.push(e.data); };
@@ -1858,13 +1995,11 @@
         tk.rec.start();
       } catch { tk.recording = false; stream.getTracks().forEach((x) => x.stop()); this.setTalkStatus(t.noMic); return; }
 
-      // Transcription (sur l'appareil, ou via le navigateur si accepté)
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR && (tk.srMode === 'local' || (tk.srMode === 'remote' && tk.remoteOk))) {
+      if (SR && tk.srMode === 'remote' && tk.remoteOk) {
         try {
           const sr = new SR();
           sr.lang = t.bcp; sr.interimResults = true; sr.continuous = false; sr.maxAlternatives = 1;
-          if (tk.srMode === 'local' && 'processLocally' in sr) sr.processLocally = true;
           sr.onresult = (e) => {
             tk.transcript = [...e.results].map((r) => r[0].transcript).join(' ').trim();
             this.setTalkStatus('« ' + tk.transcript + ' »');
@@ -1873,36 +2008,47 @@
           sr.onend = () => { if (tk.recording) this.stopRec(); };
           sr.start(); tk.sr = sr;
         } catch { tk.sr = null; }
-      }
-      // Indicateur de niveau sonore (local, rien n'est envoyé)
+      } else tk.sr = null;
+
+      // Onde sonore en direct (analyse locale, rien n'est envoyé)
+      const bars = [...this.$.menu.querySelectorAll('.wave i')], timer = this.$.menu.querySelector('.timer');
+      const hist = new Array(bars.length).fill(0);
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
-        tk.ac = new AC(); const an = tk.ac.createAnalyser(); an.fftSize = 64;
+        tk.ac = new AC(); const an = tk.ac.createAnalyser(); an.fftSize = 256;
         tk.ac.createMediaStreamSource(stream).connect(an);
-        const data = new Uint8Array(an.frequencyBinCount), bars = [...this.$.menu.querySelectorAll('.meter i')];
-        const tick = () => {
-          if (!tk.recording) { bars.forEach((b) => (b.style.transform = '')); return; }
-          an.getByteFrequencyData(data);
-          bars.forEach((b, i) => { b.style.transform = `scaleY(${.2 + (data[i * 2 + 1] / 255) * 1.3})`; });
+        const data = new Uint8Array(an.fftSize);
+        let last = 0;
+        const tick = (now) => {
+          if (!tk.recording) return;
+          an.getByteTimeDomainData(data);
+          let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
+          const lvl = Math.min(1, peak / 70);
+          if (now - last > 60) { last = now; hist.push(lvl); hist.shift(); tk.levels.push(lvl); bars.forEach((b, i) => { b.style.transform = `scaleY(${.12 + hist[i] * .88})`; }); }
+          if (timer) timer.textContent = this.fmt((Date.now() - tk.t0) / 1000);
           tk.raf = requestAnimationFrame(tick);
         };
-        tick();
-      } catch { /* pas d'indicateur */ }
+        tk.raf = requestAnimationFrame(tick);
+      } catch { /* pas d'analyse : l'onde reste animée en CSS */ }
 
       const mic = this.$.menu.querySelector('.mic');
       mic?.setAttribute('aria-pressed', 'true'); mic?.setAttribute('aria-label', t.micStop);
-      this.$.menu.classList.add('rec');
+      this.$.menu.querySelector('.studio').dataset.s = 'rec';
       this.setTalkStatus(t.listening);
+      this.setTalkState('listening');
       this.mood('listening', 0);
       clearTimeout(this.timers.recMax);
       this.timers.recMax = setTimeout(() => this.stopRec(), 15000); // 15 s maximum
       this.dispatchEvent(new CustomEvent('lumi:recording', { bubbles: true, detail: { active: true } }));
     }
 
+    fmt(sec) { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+
     stopRec(cancel) {
       const tk = this.talk;
       if (!tk.recording) return;
       tk.recording = false; tk.cancelled = !!cancel;
+      tk.duration = (Date.now() - tk.t0) / 1000;
       clearTimeout(this.timers.recMax);
       cancelAnimationFrame(tk.raf);
       try { tk.sr?.stop(); } catch { /* déjà arrêté */ }
@@ -1911,27 +2057,102 @@
       try { tk.ac?.close(); } catch { /* ignoré */ }
       const mic = this.$.menu.querySelector('.mic');
       mic?.setAttribute('aria-pressed', 'false'); mic?.setAttribute('aria-label', this.t.micStart);
-      this.$.menu.classList.remove('rec');
+      const st = this.$.menu.querySelector('.studio'); if (st) st.dataset.s = 'idle';
+      this.$.menu.querySelectorAll('.wave i').forEach((b) => (b.style.transform = ''));
+      this.setTalkState('ready');
+      if (cancel) this.mood('idle', 0); else this.mood('thinking', 0);
       this.dispatchEvent(new CustomEvent('lumi:recording', { bubbles: true, detail: { active: false } }));
     }
 
     onRecStop() {
-      const tk = this.talk, t = this.t;
+      const tk = this.talk;
       if (tk.cancelled) { tk.chunks = []; return; }
       const blob = new Blob(tk.chunks, { type: tk.rec?.mimeType || 'audio/webm' });
       tk.chunks = [];
-      const url = blob.size ? URL.createObjectURL(blob) : null; // reste dans la mémoire de l'onglet
       // laisse à la reconnaissance le temps de livrer son dernier résultat
       setTimeout(() => {
-        const text = tk.transcript;
-        this.pushConvo({ from: 'me', text, url });
-        if (text) return this.ask(text, 'voice', true);
-        const usedSR = tk.sr && (tk.srMode === 'local' || tk.remoteOk);
-        this.setTalkStatus(!usedSR ? (tk.srMode === 'none' ? t.privNone : t.clipOnly) : tk.srError === 'no-speech' || !tk.srError ? t.noSpeech : t.srFail);
-        this.mood('confused', 1800);
+        const usedSR = !!tk.sr;
+        tk.preview = { url: blob.size ? URL.createObjectURL(blob) : null, text: tk.transcript || '', levels: tk.levels.slice(), duration: tk.duration, usedSR, error: tk.srError };
         tk.sr = null;
+        this.showPreview();
       }, 350);
     }
+
+    /** Brouillon : écouter, corriger le texte, réenregistrer, effacer ou envoyer */
+    showPreview() {
+      const tk = this.talk, pv = tk.preview, t = this.t; if (!pv || !this.talkOpen) return;
+      const box = this.$.menu.querySelector('.preview'); box.hidden = false;
+      this.$.menu.querySelector('.studio').dataset.s = 'preview';
+      this.setTalkState('preview');
+      // onde statique du message
+      const bars = [...box.querySelectorAll('.pwave i')], L = pv.levels.length || 1;
+      bars.forEach((b, i) => {
+        const a = Math.floor((i / bars.length) * L), z = Math.max(a + 1, Math.floor(((i + 1) / bars.length) * L));
+        const v = pv.levels.slice(a, z).reduce((m, x) => Math.max(m, x), 0);
+        b.style.transform = `scaleY(${.15 + v * .85})`; b.classList.remove('on');
+      });
+      box.querySelector('.dur').textContent = this.fmt(pv.duration || 0);
+      const inp = box.querySelector('.heard'); inp.value = pv.text;
+      // messages d'état honnêtes
+      if (pv.text) this.setTalkStatus('« ' + pv.text + ' »');
+      else this.setTalkStatus(!pv.usedSR ? (tk.srMode === 'none' ? t.privNone : t.clipOnly) : (!pv.error || pv.error === 'no-speech') ? t.noSpeech : t.srFail);
+      box.querySelector('.play').disabled = !pv.url;
+      this.mood(pv.text ? 'helping' : 'confused', 1600);
+      (pv.text ? box.querySelector('[data-act="send-voice"]') : inp).focus({ preventScroll: true });
+      this.dispatchEvent(new CustomEvent('lumi:preview', { bubbles: true, detail: { hasText: !!pv.text } }));
+    }
+
+    playClip() {
+      const pv = this.talk.preview; if (!pv?.url) return;
+      const t = this.t, box = this.$.menu.querySelector('.preview'), btn = box.querySelector('.play');
+      const bars = [...box.querySelectorAll('.pwave i')];
+      if (!this._clip) {
+        this._clip = new Audio();
+        this._clip.ontimeupdate = () => {
+          const a = this._clip, d = isFinite(a.duration) && a.duration ? a.duration : (this.talk.preview?.duration || 1);
+          const k = Math.round((a.currentTime / d) * bars.length);
+          this.$.menu.querySelectorAll('.pwave i').forEach((b, i) => b.classList.toggle('on', i < k));
+        };
+        this._clip.onended = this._clip.onpause = () => {
+          const b = this.$.menu.querySelector('.preview .play'); if (!b) return;
+          b.classList.remove('playing'); b.setAttribute('aria-label', this.t.playClip);
+        };
+      }
+      const a = this._clip;
+      if (a.src !== pv.url) a.src = pv.url;
+      if (!a.paused) { a.pause(); return; }
+      a.play().then(() => { btn.classList.add('playing'); btn.setAttribute('aria-label', t.pauseClip); }).catch(() => {});
+    }
+
+    sendVoice() {
+      const tk = this.talk, pv = tk.preview; if (!pv) return;
+      const text = (this.$.menu.querySelector('.preview .heard')?.value || '').trim();
+      this._clip?.pause();
+      tk.preview = null;
+      this.$.menu.querySelector('.preview').hidden = true;
+      this.$.menu.querySelector('.studio').dataset.s = 'idle';
+      this.setTalkState('ready');
+      this.pushConvo({ from: 'me', text, url: pv.url });
+      if (text) return this.ask(text, 'voice', true);
+      this.pushConvo({ from: 'lumi', html: this.t.clipReceived, actions: [] });
+      this.setTalkStatus(this.t.talkIdle);
+      this.mood('helping', 1800);
+      this.$.menu.querySelector('.ask input')?.focus();
+    }
+
+    discardClip(silent) {
+      const tk = this.talk;
+      this._clip?.pause();
+      if (tk.preview?.url) URL.revokeObjectURL(tk.preview.url);
+      tk.preview = null;
+      const box = this.$.menu.querySelector('.preview');
+      if (box) box.hidden = true;
+      const st = this.$.menu.querySelector('.studio'); if (st) st.dataset.s = 'idle';
+      this.setTalkState('ready');
+      if (!silent) { this.setTalkStatus(this.t.talkIdle); this.$.menu.querySelector('.mic')?.focus(); }
+    }
+
+    rerecord() { this.discardClip(true); this.toggleMic(); }
 
     /* ---------- compréhension (règles locales) ---------- */
     static norm(s) {
@@ -2032,40 +2253,100 @@
       this.setTalkStatus(t.talkIdle);
       this.mood(r.mood || 'idle', 2600);
       // On répond à voix haute à une question vocale, ou toujours si l'utilisateur l'a choisi
-      if (via === 'voice' || this.store.voice) this.speak(r.html);
+      if ((via === 'voice' && this.replies) || this.store.voice) this.speak(r.html);
       r.after?.();
       this.dispatchEvent(new CustomEvent('lumi:message', { bubbles: true, detail: { id: 'voix:' + it.id, prio: 'user', kind: via } }));
       this.dispatchEvent(new CustomEvent('lumi:ask', { bubbles: true, detail: { text, via, intent: it.id } }));
       return it.id;
     }
 
-    /* ---------- voix de Lumi (synthèse vocale du système) ---------- */
+    /* ---------- voix de Lumi (synthèse vocale du système), sous-titrée ---------- */
+    static plain(html) {
+      return String(html).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+    }
+
+    /** Sous-titres : les mots déjà prononcés s'allument (upTo = index de caractère) */
+    renderCaption(text, upTo) {
+      const box = this.$.menu.querySelector('.caption'); if (!box) return;
+      box.hidden = false;
+      const p = box.querySelector('.cap-t');
+      if (p.dataset.src !== text) {
+        let i = 0;
+        p.innerHTML = text.split(/(\s+)/).map((w) => { const s = i; i += w.length; return /\s/.test(w) ? w : `<span data-c="${s}">${esc(w)}</span>`; }).join('');
+        p.dataset.src = text;
+      }
+      p.querySelectorAll('span').forEach((s) => s.classList.toggle('said', +s.dataset.c <= upTo));
+      const sp = this.talk.speaking;
+      box.classList.toggle('live', sp);
+      const pb = box.querySelector('[data-act="tts-pause"]');
+      pb.hidden = !sp; box.querySelector('[data-act="tts-stop"]').hidden = !sp;
+      const paused = sp && window.speechSynthesis?.paused;
+      pb.classList.toggle('paused', !!paused);
+      pb.querySelector('span').textContent = paused ? this.t.ttsResume : this.t.ttsPause;
+    }
+
     speak(html) {
       if (!('speechSynthesis' in window)) return false;
-      const text = String(html).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
-        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+      const text = LumiMascotte.plain(html);
       if (!text) return false;
-      const synth = window.speechSynthesis;
+      const synth = window.speechSynthesis, tk = this.talk;
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = this.t.bcp; u.rate = 1.02; u.pitch = 1.15;
       const pre = this.t.bcp.slice(0, 2), voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(pre));
       const voice = voices.find((v) => v.localService) || voices[0];
       if (voice) u.voice = voice;
-      u.onstart = () => this.$.stage.classList.add('talking');
-      u.onend = u.onerror = () => this.$.stage.classList.remove('talking');
+      tk.lastSpoken = text;
+      const token = (this._ttsToken = (this._ttsToken || 0) + 1);
+      u.onstart = () => {
+        if (token !== this._ttsToken) return;
+        tk.speaking = true; this.$.stage.classList.add('talking'); this.setTalkState('speaking'); this.renderCaption(text, -1);
+      };
+      u.onboundary = (e) => { if (token === this._ttsToken && typeof e.charIndex === 'number') this.renderCaption(text, e.charIndex); };
+      u.onend = u.onerror = () => {
+        if (token !== this._ttsToken) return;
+        tk.speaking = false; this.$.stage.classList.remove('talking');
+        if (!tk.recording) this.setTalkState(tk.preview ? 'preview' : 'ready');
+        this.renderCaption(text, Infinity);
+      };
       synth.speak(u);
       this.dispatchEvent(new CustomEvent('lumi:speak', { bubbles: true, detail: { text } }));
       return true;
     }
 
+    stopSpeaking() {
+      if (!this._talk?.speaking && !window.speechSynthesis?.speaking) return;
+      this._ttsToken = (this._ttsToken || 0) + 1; // ignore les événements de l'énoncé annulé
+      try { window.speechSynthesis.cancel(); } catch { /* ignoré */ }
+      const tk = this.talk;
+      tk.speaking = false; this.$.stage.classList.remove('talking');
+      if (!tk.recording) this.setTalkState(tk.preview ? 'preview' : 'ready');
+      if (tk.lastSpoken) this.renderCaption(tk.lastSpoken, Infinity);
+    }
+
+    toggleSpeechPause() {
+      const s = window.speechSynthesis; if (!s || !this.talk.speaking) return;
+      if (s.paused) s.resume(); else s.pause();
+      setTimeout(() => this.renderCaption(this.talk.lastSpoken, -1), 50);
+    }
+
     setVoice(on) {
       this.store.voice = !!on; saveStore(this.store);
-      if (!on) try { window.speechSynthesis?.cancel(); } catch { /* ignoré */ }
+      if (!on) this.stopSpeaking();
       if (this.settingsOpen) { this.openSettings(); this.$.menu.querySelector('[data-act="voice"]')?.focus(); }
       this.emitSettings();
     }
     get voice() { return !!this.store.voice; }
+
+    /** Réponses vocales aux messages vocaux (activées par défaut, coupables depuis le panneau) */
+    setReplies(on) {
+      this.store.voiceReplies = !!on; saveStore(this.store);
+      if (!on) this.stopSpeaking();
+      const b = this.$.menu.querySelector('[data-act="replies"]');
+      if (b) { const l = on ? this.t.repliesOn : this.t.repliesOff; b.setAttribute('aria-pressed', String(!!on)); b.setAttribute('aria-label', l); b.title = l; }
+      this.emitSettings();
+    }
 
     /* ---------- visite guidée ---------- */
     startTour() {
@@ -2162,7 +2443,7 @@
         <span class="stage" data-mood="idle">${SVG}</span>`;
       this.setAttribute('aria-hidden', 'true');
       this.$ = { stage: root.querySelector('.stage'), mouth: root.querySelector('.mouth'), svg: root.querySelector('.svg'),
-        pupils: [...root.querySelectorAll('.pupil, .spark')] };
+        pupils: [...root.querySelectorAll('.iris, .pupil, .spark')] };
       this.ac = new AbortController();
       let raf = 0;
       document.addEventListener('pointermove', (e) => {

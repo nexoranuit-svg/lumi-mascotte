@@ -188,16 +188,32 @@
     { k: 'sit7', force: 'retour' }, { k: 'sit8', force: 'dodo' }, { k: 'sit9', force: 'guide' },
     { k: 'sit10', force: 'talk' },
   ];
+  const SIT_ICONS = ['click', 'hourglass', 'alert', 'form', 'compass', 'wifi', 'return', 'moon', 'bulb', 'mic'];
+  const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   function renderSits() {
-    $('#sits tbody').innerHTML = SITS.map((s, i) => `<tr>
-      <th scope="row"><span><span class="num">${String(i + 1).padStart(2, '0')}</span>${t(s.k + '.t')}</span></th>
-      <td data-k="${t('how.colSignal')}">${t(s.k + '.s')}</td>
-      <td data-k="${t('how.colReact')}">${t(s.k + '.r')}</td>
-      <td><button class="btn-test" data-force="${s.force}" aria-label="${t('how.test')} : ${t(s.k + '.t')}">${t('how.test')} <span aria-hidden="true">${root.dir === 'rtl' ? '←' : '→'}</span></button></td></tr>`).join('');
+    $('#sits').innerHTML = SITS.map((s, i) => `<article class="sit card glass">
+      <div class="sit-top"><span class="ic-tile">${ico(SIT_ICONS[i])}</span><span class="num">${String(i + 1).padStart(2, '0')}</span></div>
+      <h3>${t(s.k + '.t')}</h3>
+      <dl><div><dt>${t('how.colSignal')}</dt><dd>${t(s.k + '.s')}</dd></div><div><dt>${t('how.colReact')}</dt><dd>${t(s.k + '.r')}</dd></div></dl>
+      <button class="btn btn-glass btn-sm" data-force="${s.force}" aria-label="${t('how.test')} : ${t(s.k + '.t')}">${t('how.test')}<svg class="ico arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </article>`).join('');
     $('#scnList').innerHTML = SITS.map((s, i) => `<li><span class="num">${String(i + 1).padStart(2, '0')}</span>
       <span class="name">${t(s.k + '.t')}</span>
-      <button class="btn btn-sm" data-force="${s.force}" aria-label="${t('c.launch')} : ${t(s.k + '.t')}">${t('c.launch')}</button></li>`).join('');
+      <button class="btn btn-glass btn-sm" data-force="${s.force}" aria-label="${t('c.launch')} : ${t(s.k + '.t')}">${t('c.launch')}</button></li>`).join('');
   }
+  function renderCompare() {
+    const head = $('#compare .cmp-head').outerHTML;
+    $('#compare').innerHTML = head + [1, 2, 3, 4, 5, 6, 7].map((i) => `<div class="cmp-row" role="row">
+      <div role="cell"><span class="cmp-x" aria-hidden="true">${ico('x')}</span><span>${t(`cmp.r${i}o`)}</span></div>
+      <div role="cell"><span class="cmp-v" aria-hidden="true">${ico('check')}</span><span>${t(`cmp.r${i}n`)}</span></div></div>`).join('');
+    $$('#compare .cmp-head [data-i18n]').forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
+  }
+  function renderFaq() {
+    const open = $$('#faqList details').map((d) => d.open);
+    $('#faqList').innerHTML = [1, 2, 3, 4, 5, 6].map((i, j) => `<details class="glass"${open[j] ? ' open' : ''}>
+      <summary><span>${t(`faq.q${i}`)}</span><span class="pm" aria-hidden="true">${ico('plus')}</span></summary><p>${t(`faq.a${i}`)}</p></details>`).join('');
+  }
+  renderers.push(renderCompare, renderFaq);
   renderers.push(renderSits);
 
   /* Console : onglets */
@@ -253,6 +269,7 @@
     if (f === 'talk') { lumi.openTalk(); setTimeout(() => lumi.ask(t('sit10.demo')), 500); }
   });
 
+  function openTalkBtn() { const lumi = L(); if (!lumi) return; if (lumi.masked) lumi.show(); lumi.openTalk(); }
   /* Contrôle : synchronisé dans les deux sens avec les réglages de Lumi */
   function renderControls() {
     const lumi = L(); if (!lumi) return;
@@ -286,7 +303,7 @@
   $('#visBtn').addEventListener('click', () => { const lumi = L(); if (lumi.masked) lumi.show(); else lumi.hide(); });
   $('#recenterBtn').addEventListener('click', () => L()?.recenter());
   $('#voiceSwitch').addEventListener('click', () => { const lumi = L(); lumi.setVoice(!lumi.voice); });
-  $('#talkBtn').addEventListener('click', () => { const lumi = L(); if (lumi.masked) lumi.show(); lumi.openTalk(); });
+  $('#talkBtn').addEventListener('click', openTalkBtn);
   $('#tourBtn2').addEventListener('click', () => L()?.startTour());
   renderers.push(renderControls);
   setInterval(renderPending, 1000);
@@ -423,20 +440,45 @@
   /* ================================================================ */
   /*  05 Projet : extrait de code coloré + copie                      */
   /* ================================================================ */
-  const snippet = $('#snippet'), raw = snippet.textContent;
-  const escH = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const RULES = [[/<!--[\s\S]*?-->/y, 'c'], [/"[^"]*"/y, 's'], [/<\/?[\w-]+/y, 't'], [/\/?>/y, 't'], [/[\w-]+(?==)/y, 'a']];
-  let out = '', i = 0, plain = '';
-  outer: while (i < raw.length) {
-    for (const [re, cls] of RULES) { re.lastIndex = i; const m = re.exec(raw); if (m && m[0].length) { out += escH(plain) + `<span class="tk-${cls}">${escH(m[0])}</span>`; plain = ''; i += m[0].length; continue outer; } }
-    plain += raw[i++];
-  }
-  snippet.innerHTML = out + escH(plain);
+  const escH = (x) => x.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const RULES = {
+    html: [[/<!--[\s\S]*?-->/y, 'c'], [/"[^"]*"/y, 's'], [/<\/?[\w-]+/y, 't'], [/\/?>/y, 't'], [/[\w-]+(?==)/y, 'a']],
+    js: [[/\/\/.*/y, 'c'], [/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/y, 's'], [/\b(?:const|let|new|return|function|document)\b/y, 'k'], [/[A-Za-z_$][\w$]*(?=\s*\()/y, 'f'], [/[A-Za-z_$][\w$]*(?=\s*:)/y, 'a']],
+    css: [[/\/\*[\s\S]*?\*\//y, 'c'], [/--[\w-]+|[a-z-]+(?=\s*:)/y, 'a'], [/#[0-9a-fA-F]{3,8}\b|\d+px\b/y, 'n'], [/[a-z-]+(?=\s*\{)/y, 't']],
+  };
+  const RAW = {};
+  $$('.code pre code').forEach((c) => {
+    const raw = c.textContent, rules = RULES[c.dataset.lang]; RAW[c.closest('pre').id] = raw;
+    let out = '', i = 0, plain = '';
+    outer: while (i < raw.length) {
+      for (const [re, cls] of rules) { re.lastIndex = i; const m = re.exec(raw); if (m && m[0].length) { out += escH(plain) + `<span class="tk-${cls}">${escH(m[0])}</span>`; plain = ''; i += m[0].length; continue outer; } }
+      plain += raw[i++];
+    }
+    c.innerHTML = out + escH(plain);
+  });
+  tabs($('#codeTabs'), (tab) => $$('.code pre').forEach((p) => (p.hidden = p.id !== tab.getAttribute('aria-controls'))));
   $('#copyBtn').addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
+    const btn = e.currentTarget, raw = RAW[$('.code pre:not([hidden])').id];
     try { await navigator.clipboard.writeText(raw); }
-    catch { const ta = document.createElement('textarea'); ta.value = raw; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-    btn.textContent = t('proj.copied'); setTimeout(() => (btn.textContent = t('proj.copy')), 1800);
+    catch { const ta = document.createElement('textarea'); ta.value = raw; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.parentNode.removeChild(ta); }
+    btn.classList.add('ok'); btn.querySelector('span').textContent = t('proj.copied');
+    setTimeout(() => { btn.classList.remove('ok'); btn.querySelector('span').textContent = t('proj.copy'); }, 1800);
+  });
+
+  /* Studio vocal : boutons d'ouverture */
+  $('#heroTalk').addEventListener('click', openTalkBtn);
+  $('#voiceStudioBtn').addEventListener('click', openTalkBtn);
+
+  /* Micro-interactions : lueur qui suit le pointeur sur les cartes, onde au clic */
+  document.addEventListener('pointermove', (e) => {
+    const c = e.target.closest?.('.card'); if (!c) return;
+    const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px');
+  }, { passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest?.('.btn, .talk-pill'); if (!b || b.disabled || noMotion()) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), sp = document.createElement('span');
+    sp.className = 'ripple'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(sp); setTimeout(() => sp.parentNode && sp.parentNode.removeChild(sp), 650);
   });
 
   /* ================================================================ */
@@ -446,7 +488,7 @@
   if (lumi) lumi.style.setProperty('--lumi-font', 'var(--font)');
   syncTheme();
   applyLang(lang(), false);
-  showExample(0, true); restartCycle();
+  showExample(1, true); restartCycle();
   addLog({ type: 'sys', lvl: 'sys', key: 'log.ready', p: { m: '' }, mode: lumi?.mode || 'discret' });
   unseen = 0; renderLogBadge();
 })();

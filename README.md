@@ -46,15 +46,29 @@ Elle **comprend le contexte** de la page, n'intervient **que lorsque l'utilisate
 
 Règle d'or : **tant que l'utilisateur tape, les conseils non urgents attendent une pause de 2,5 s** (seuls erreurs et blocages passent). Un message moins important n'en coupe jamais un plus important, et Lumi ne déplace jamais le focus d'elle-même.
 
+## 🗂️ Le site de démonstration
+
+Sept sections, dans l'ordre : **Présentation** (personnalité et émotions), **Philosophie** (fonctionnement, règle d'or, confiance et accessibilité),
+**Démonstration** (laboratoire : formulaire, console de test, journal, studio vocal), **Scénarios** (les 10 situations, chacune testable),
+**Comparaison** (avant / Lumi), **Intégration** (code, API, le projet) et **FAQ**.
+Design « verre et lumière » : fond nuit, aurores violettes et bleues, cartes en verre dépoli, icônes cohérentes, thème clair et sombre.
+
 ## 🎙️ Parler à Lumi (voix)
 
-Dans le menu de Lumi, **« Parler à Lumi »** : on enregistre un **message vocal** (ou on écrit sa question), Lumi le comprend et **répond à voix haute**.
+Bouton **« Parler à Lumi »** (accueil, studio vocal, menu de Lumi) : on enregistre un **message vocal** (ou on écrit sa question), Lumi le comprend et **répond à voix haute**.
+
+- **Studio** : onde sonore en direct pendant l'écoute, minuteur, puis **brouillon à vérifier** : réécouter son message, corriger le texte compris,
+  **réenregistrer** ou **effacer**, et seulement ensuite **envoyer**.
+- **Indicateurs** : pastille d'état (Prête / En écoute / À vérifier / Lumi parle) et, sur Lumi elle-même, anneau rose quand elle écoute,
+  ondes cyan et bouche animée quand elle parle.
+- **Sous-titres** de ce que dit Lumi, mot à mot, avec **Pause / Reprendre**, **Arrêter**, **Réécouter**, et un bouton 🔊/🔇 pour couper les réponses vocales.
 
 - **Ce qu'elle comprend** (règles locales, FR / EN / AR, sans IA) : aide sur la page, « pourquoi le bouton est grisé ? » (elle analyse le formulaire),
   « emmène-moi à… » (navigation), silence / calme / interactif, « cache-toi », visite guidée, vie privée, salutations, remerciements, heure, une blague.
 - **Le message vocal** reste dans la mémoire de l'onglet (lecteur audio dans la conversation), il n'est **jamais sauvegardé ni envoyé par Lumi**.
-- **Transcription** : sur l'appareil quand le navigateur le permet (API Web Speech `processLocally`). Sinon, Lumi **demande l'accord** avant que le navigateur
-  n'utilise son propre service de reconnaissance, et propose « Enregistrer sans transcription ». Sans reconnaissance (ex. Firefox), le clip reste écoutable et on peut écrire.
+- **Transcription** : par le service de reconnaissance du navigateur, **uniquement après accord explicite** ; on peut aussi « Enregistrer sans transcription »
+  et taper le texte dans le brouillon. Sans reconnaissance (ex. Firefox), le clip reste écoutable et on peut écrire.
+  *Note :* la détection de la reconnaissance « sur l'appareil » (`SpeechRecognition.available({ processLocally })`) a été retirée : dans Chromium 158, cet appel fait planter l'onglet.
 - **Voix de Lumi** : synthèse vocale du système (voix locale privilégiée). Elle répond à voix haute aux questions vocales ; le réglage
   « Lire mes messages à voix haute » (désactivé par défaut) étend la voix à tous ses messages.
 - Pendant une conversation, aucun message de contexte ne l'interrompt (ils attendent dans la pastille). Bouche animée quand elle parle, posture d'écoute quand elle enregistre.
@@ -70,7 +84,7 @@ Dans le menu de Lumi, **« Parler à Lumi »** : on enregistre un **message voca
 ## 🔒 Vie privée — vérifiable
 
 - `lumi.js` ne contient **aucun appel réseau** ; les polices sont **hébergées avec le site** (aucune ressource tierce). La page affiche en direct le nombre de requêtes fetch/XHR/beacon : **0**.
-- Seule exception, **au choix de l'utilisateur et après accord** : la transcription de la voix par le service du navigateur quand elle n'est pas possible sur l'appareil.
+- Seule exception, **au choix de l'utilisateur et après accord** : la transcription de la voix par le service de reconnaissance du navigateur.
 - Les messages vocaux restent en mémoire le temps de la conversation, jamais enregistrés.
 - Lumi lit la **validité** et la **longueur** des champs, jamais leur contenu ; rien du formulaire n'est stocké.
 - Seules ces clés sont écrites en `localStorage`, affichées en clair dans la page et effaçables d'un clic :
@@ -88,7 +102,7 @@ qui coupe aussi celles de la page. Audit **axe-core : 0 violation WCAG 2 A/AA** 
 ## ⚙️ Intégrer Lumi dans une application
 
 ```html
-<script src="lumi.js" defer></script>
+<script src="lumi.js" charset="utf-8" defer></script>
 ```
 
 La balise `<lumi-mascotte>` est ajoutée automatiquement. Pour enrichir le contexte :
@@ -135,7 +149,7 @@ tools/build-standalone.py  Régénère le fichier autonome
 
 ## ✅ Tests réalisés
 
-Parcours automatisé (Playwright) — **75/75** vérifications sur le site et le fichier autonome, plus **72/72** pour la voix (micro factice, reconnaissance simulée : enregistrement, transcription sur l'appareil, réponse vocale dans la bonne langue, consentement, refus, navigateur sans reconnaissance, micro refusé, 32 phrases FR/EN/AR), **0 erreur JavaScript** :
+Parcours automatisé (Playwright) — **75/75** vérifications sur le site et le fichier autonome, plus **50/50** pour la compréhension des questions (FR/EN/AR) et **42/42** pour le studio vocal (micro factice, reconnaissance simulée : accord, écoute, brouillon, réécoute, réenregistrement, effacement, envoi, réponse vocale sous-titrée, pause/arrêt/réécoute, réponses coupées, mobile), **0 erreur JavaScript** :
 les 9 scénarios (depuis le tableau et la console), différé pendant la frappe, champ réécrit, clics sur bouton grisé,
 3 modes synchronisés dans les deux sens, animations, masquer/rappeler (bouton et `Alt + L`), glisser-déposer et replacer,
 missions, journal, envoi du formulaire, visite guidée (6 étapes), compteur réseau, stockage affiché et effacé, copie,

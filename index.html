@@ -2,10 +2,10 @@
 <html lang="fr" dir="ltr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumi — la mascotte qui aide sans jamais déranger</title>
 <meta name="description" content="Lumi, mascotte d'interface contextuelle, discrète et contrôlable. Défi CESI Arras, Nuit de l'Info 2026.">
-<meta name="theme-color" content="#0a0b1d">
+<meta name="theme-color" content="#07081a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='12' fill='%238d77ff'/%3E%3Ccircle cx='12' cy='17' r='2.4' fill='%23fff'/%3E%3Ccircle cx='20' cy='17' r='2.4' fill='%23fff'/%3E%3Ccircle cx='18' cy='4' r='3' fill='%2384e5ef'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,11 +24,38 @@
 <body>
 <a class="skip" href="#contenu" data-i18n="skip">Aller au contenu</a>
 
-<div class="sky" aria-hidden="true">
-  <i class="firefly" style="--x:12%;--y:70%;--dl:0s"></i><i class="firefly" style="--x:82%;--y:62%;--dl:-4s"></i>
-  <i class="firefly" style="--x:46%;--y:88%;--dl:-8s"></i><i class="firefly" style="--x:68%;--y:30%;--dl:-11s"></i>
-  <i class="firefly" style="--x:28%;--y:40%;--dl:-6s"></i>
-</div>
+<!-- Jeu d'icônes (trait 1.8, coins arrondis) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5M14 11.5V6a1.5 1.5 0 0 1 3 0v7M17 12a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.2 16a1.6 1.6 0 0 1 2.5-2L8 16"/></symbol>
+  <symbol id="i-click" viewBox="0 0 24 24"><path d="M9 9l11 4-5 1.6L13.4 20z"/><path d="M5 3.5l1 2M2.5 7l2 .5M3 11.5l1.8-1M9 2.5l-.3 2"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-form" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-access" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6.8" r="1.4"/><path d="M7 9.5l5 1 5-1M12 10.5v3.5M12 14l-2.5 4.5M12 14l2.5 4.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="sky" aria-hidden="true"><span class="aurora a1"></span><span class="aurora a2"></span><span class="aurora a3"></span><span class="stars"></span></div>
 
 <!-- =============================== NAVIGATION =============================== -->
 <header class="nav" id="nav">
@@ -38,11 +65,13 @@
       <span>Lumi</span>
     </a>
     <ul class="links" id="links">
-      <li><a href="#decouvrir" data-i18n="nav.discover">Découvrir</a></li>
-      <li><a href="#fonctionnement" data-i18n="nav.how">Fonctionnement</a></li>
-      <li><a href="#essayer" data-i18n="nav.try">Essayer</a></li>
-      <li><a href="#confiance" data-i18n="nav.trust">Confiance</a></li>
-      <li><a href="#projet" data-i18n="nav.project">Projet</a></li>
+      <li><a href="#presentation" data-i18n="nav.presentation">Présentation</a></li>
+      <li><a href="#philosophie" data-i18n="nav.philosophy">Philosophie</a></li>
+      <li><a href="#demonstration" data-i18n="nav.demo">Démonstration</a></li>
+      <li><a href="#scenarios" data-i18n="nav.scenarios">Scénarios</a></li>
+      <li><a href="#comparaison" data-i18n="nav.compare">Comparaison</a></li>
+      <li><a href="#integration" data-i18n="nav.integration">Intégration</a></li>
+      <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
     </ul>
     <div class="tools">
       <div class="langs" role="group" data-i18n-attr="aria-label:nav.lang">
@@ -52,8 +81,8 @@
       </div>
       <button class="icon-btn" id="theme" data-i18n-attr="aria-label:nav.theme">
         <span class="theme-ico" aria-hidden="true">
-          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+          <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </span>
       </button>
       <button class="icon-btn burger" id="burger" aria-expanded="false" aria-controls="links" data-i18n-attr="aria-label:nav.menuOpen"><span></span><span></span><span></span></button>
@@ -70,18 +99,26 @@
         <h1 class="reveal" style="--d:.08s"><span data-i18n="hero.h1a">La mascotte qui aide</span> <em data-i18n="hero.h1b">sans jamais déranger.</em></h1>
         <p class="lead reveal" style="--d:.16s" data-i18n="hero.lead">Lumi est une petite lanterne qui vit dans un coin de l'interface.</p>
         <div class="cta reveal" style="--d:.24s">
-          <a class="btn btn-primary" href="#essayer" id="ctaTry"><span data-i18n="hero.try">Essayer Lumi</span> <span class="arr" aria-hidden="true">→</span></a>
-          <button class="btn" id="startTour" data-lumi-etape="1" data-i18n-attr="data-lumi-titre:tour1.title;data-lumi-texte:tour1.text"><span data-i18n="hero.tour">Visite guidée</span></button>
+          <a class="btn btn-primary" href="#presentation" id="ctaDiscover" data-lumi-etape="1" data-i18n-attr="data-lumi-titre:tour1.title;data-lumi-texte:tour1.text"><span data-i18n="hero.discover">Découvrir Lumi</span><svg class="ico arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-glass" href="#demonstration" id="ctaTry"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hero.try">Essayer Lumi</span></a>
         </div>
-        <p class="status reveal" id="status" style="--d:.32s"><span class="sdot" aria-hidden="true"></span><span id="statusText"></span><button class="link" id="statusBtn"></button></p>
+        <p class="status reveal" id="status" style="--d:.32s"><span class="sdot" aria-hidden="true"></span><span id="statusText"></span><button class="link" id="statusBtn"></button><span class="sep" aria-hidden="true">·</span><button class="link" id="startTour" data-i18n="hero.tour">Visite guidée</button></p>
+        <dl class="stats reveal" style="--d:.4s">
+          <div><dt>9</dt><dd data-i18n="stat.emotions">émotions</dd></div>
+          <div><dt>11</dt><dd data-i18n="stat.signals">signaux de contexte</dd></div>
+          <div><dt>3</dt><dd data-i18n="stat.levels">niveaux d'intervention</dd></div>
+          <div><dt>3</dt><dd data-i18n="stat.langs">langues</dd></div>
+        </dl>
       </div>
 
       <div class="hero-visual reveal" style="--d:.1s">
-        <div class="pool" aria-hidden="true"></div>
+        <div class="halo" aria-hidden="true"></div>
         <div class="ring" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div>
+        <div class="pedestal" aria-hidden="true"></div>
         <div class="hero-lumi"><lumi-avatar id="heroLumi" mood="idle"></lumi-avatar></div>
+        <button class="talk-pill" id="heroTalk"><span class="tp-ico"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></span><span data-i18n="hero.talk">Parler à Lumi</span><span class="tp-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
         <figure class="demo" data-i18n-attr="aria-label:hero.demoLabel">
-          <div class="demo-bubble" id="demoBubble">
+          <div class="demo-bubble glass" id="demoBubble">
             <div class="dh"><span class="dd" aria-hidden="true"></span>Lumi <span class="dtag" id="demoTag"></span></div>
             <p id="demoText"></p>
             <p class="dwhy"><b data-i18n="hero.why">Pourquoi ?</b> <span id="demoWhy"></span></p>
@@ -90,23 +127,23 @@
         </figure>
       </div>
     </div>
-    <a class="scroll-cue" href="#decouvrir" data-i18n-attr="aria-label:nav.discover"></a>
+    <a class="scroll-cue" href="#presentation" data-i18n-attr="aria-label:nav.presentation"></a>
   </section>
 
-  <!-- =============================== 01 DÉCOUVRIR =============================== -->
-  <section class="chapter" id="decouvrir" data-lumi-section="Découvrir" data-i18n-attr="data-lumi-section:nav.discover">
+  <!-- =============================== 01 PRÉSENTATION =============================== -->
+  <section class="chapter" id="presentation" data-lumi-section="Présentation" data-i18n-attr="data-lumi-section:nav.presentation">
     <div class="wrap">
       <header class="ch-head reveal">
-        <p class="ch-label" data-i18n="disc.label">01 — Découvrir</p>
+        <p class="ch-label" data-i18n="pres.label">01 — Présentation</p>
         <h2 data-i18n="disc.title">Une personnalité, <em>pas une icône.</em></h2>
         <p class="ch-lead" data-i18n="disc.lead"></p>
       </header>
-      <div class="moods reveal" data-lumi-etape="2" data-i18n-attr="data-lumi-titre:tour2.title;data-lumi-texte:tour2.text">
+      <div class="moods glass reveal" data-lumi-etape="2" data-i18n-attr="data-lumi-titre:tour2.title;data-lumi-texte:tour2.text">
         <div class="mood-stage">
           <lumi-avatar id="moodLumi" mood="happy"></lumi-avatar>
           <p class="mood-caption" id="moodCaption" aria-hidden="true"></p>
         </div>
-        <div>
+        <div class="mood-side">
           <div class="mood-tabs" role="tablist" id="moodTabs" data-i18n-attr="aria-label:disc.tabs">
             <button role="tab" id="mt-happy" data-mood="happy" aria-controls="moodPanel" aria-selected="true" data-i18n="mood.happy.name">Joie</button>
             <button role="tab" id="mt-thinking" data-mood="thinking" aria-controls="moodPanel" aria-selected="false" tabindex="-1" data-i18n="mood.thinking.name">Réflexion</button>
@@ -123,53 +160,81 @@
           </div>
         </div>
       </div>
-      <ul class="traits">
-        <li class="reveal"><h3><i>01</i><span data-i18n="trait1.t"></span></h3><p data-i18n="trait1.d"></p></li>
-        <li class="reveal" style="--d:.08s"><h3><i>02</i><span data-i18n="trait2.t"></span></h3><p data-i18n="trait2.d"></p></li>
-        <li class="reveal" style="--d:.16s"><h3><i>03</i><span data-i18n="trait3.t"></span></h3><p data-i18n="trait3.d"></p></li>
+      <ul class="cards3">
+        <li class="card glass reveal"><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><h3 data-i18n="trait1.t"></h3><p data-i18n="trait1.d"></p></li>
+        <li class="card glass reveal" style="--d:.08s"><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><h3 data-i18n="trait2.t"></h3><p data-i18n="trait2.d"></p></li>
+        <li class="card glass reveal" style="--d:.16s"><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg></span><h3 data-i18n="trait3.t"></h3><p data-i18n="trait3.d"></p></li>
       </ul>
     </div>
   </section>
 
-  <!-- =============================== 02 FONCTIONNEMENT =============================== -->
-  <section class="chapter" id="fonctionnement" data-lumi-section="Fonctionnement" data-i18n-attr="data-lumi-section:nav.how">
+  <!-- =============================== 02 PHILOSOPHIE =============================== -->
+  <section class="chapter" id="philosophie" data-lumi-section="Philosophie" data-i18n-attr="data-lumi-section:nav.philosophy">
     <div class="wrap">
       <header class="ch-head reveal">
-        <p class="ch-label" data-i18n="how.label">02 — Fonctionnement</p>
+        <p class="ch-label" data-i18n="phil.label">02 — Philosophie</p>
         <h2 data-i18n="how.title"></h2>
         <p class="ch-lead" data-i18n="how.lead"></p>
       </header>
       <ol class="pipeline reveal" data-lumi-etape="3" data-i18n-attr="data-lumi-titre:tour3.title;data-lumi-texte:tour3.text">
-        <li><span class="pnum">1</span><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></li>
-        <li><span class="pnum">2</span><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></li>
-        <li><span class="pnum">3</span><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></li>
-        <li><span class="pnum">4</span><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></li>
+        <li class="card glass"><span class="pnum">1</span><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></li>
+        <li class="card glass"><span class="pnum">2</span><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></li>
+        <li class="card glass"><span class="pnum">3</span><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg></span><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></li>
+        <li class="card glass"><span class="pnum">4</span><span class="ic-tile"><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg></span><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></li>
       </ol>
+      <div class="rule glass reveal" role="note">
+        <span class="ic-tile lg"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg></span>
+        <div><h3 data-i18n="how.rule.t"></h3><p data-i18n="how.rule.d"></p></div>
+      </div>
 
-      <h3 class="sits-title reveal" data-i18n="how.tableTitle"></h3>
-      <table class="sits reveal" id="sits">
-        <thead><tr><th scope="col" data-i18n="how.colSit"></th><th scope="col" data-i18n="how.colSignal"></th><th scope="col" data-i18n="how.colReact"></th><th scope="col"><span class="sr-only" data-i18n="how.test"></span></th></tr></thead>
-        <tbody></tbody>
-      </table>
-
-      <div class="rule reveal" role="note">
-        <svg class="rule-ico" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="none" stroke="currentColor" stroke-opacity=".2"/><path d="M17 27h18M26 18v18" stroke="none"/><rect x="15" y="22" width="22" height="11" rx="3" fill="none" stroke="#84e5ef" stroke-width="1.8"/><path d="M19 26h1M23 26h1M27 26h1M31 26h1M21 29.5h10" stroke="#84e5ef" stroke-width="1.8" stroke-linecap="round"/><circle cx="40" cy="14" r="5" fill="#8d77ff"/><path d="M38 14h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <h3 data-i18n="how.rule.t"></h3>
-        <p data-i18n="how.rule.d"></p>
+      <h3 class="sub-title reveal" data-i18n="trust.title"></h3>
+      <p class="sub-lead reveal" data-i18n="trust.lead"></p>
+      <div class="trust">
+        <div class="glass panel reveal">
+          <h4><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="trust.dataTitle"></span></h4>
+          <dl class="facts">
+            <div class="fact"><span class="fi" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span><dt data-i18n="trust.f1.t"></dt><dd><span data-i18n="trust.f1.d"></span><span class="net"><span data-i18n="trust.net"></span> <output id="netCount">0</output></span></dd></div>
+            <div class="fact"><span class="fi" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span><dt data-i18n="trust.f2.t"></dt><dd data-i18n="trust.f2.d"></dd></div>
+            <div class="fact"><span class="fi" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span><dt data-i18n="trust.f3.t"></dt><dd data-i18n="trust.f3.d"></dd></div>
+          </dl>
+        </div>
+        <div class="glass panel store reveal" style="--d:.06s" data-lumi-etape="6" data-i18n-attr="data-lumi-titre:tour6.title;data-lumi-texte:tour6.text">
+          <h4><svg class="ico" aria-hidden="true"><use href="#i-db"/></svg><span data-i18n="trust.storeTitle"></span></h4>
+          <p class="muted" data-i18n="trust.storeLead"></p>
+          <div id="storeView"></div>
+          <div class="store-foot"><button class="btn btn-glass btn-sm" id="forgetBtn" data-i18n="trust.forget"></button><p id="forgetMsg" role="status"></p></div>
+        </div>
+        <div class="glass panel reveal" style="--d:.12s">
+          <h4><svg class="ico" aria-hidden="true"><use href="#i-access"/></svg><span data-i18n="a11y.title"></span></h4>
+          <p class="muted" data-i18n="a11y.kb"></p>
+          <table class="keys">
+            <tr><th scope="row"><span class="kbd">Tab</span></th><td data-i18n="k.tab"></td></tr>
+            <tr><th scope="row"><span class="kbd" data-i18n="kbd.enter">Entrée</span> <span class="kbd" data-i18n="kbd.space">Espace</span></th><td data-i18n="k.enter"></td></tr>
+            <tr><th scope="row"><span class="kbd">← ↑ → ↓</span></th><td data-i18n="k.arrows"></td></tr>
+            <tr><th scope="row"><span class="kbd" data-i18n="kbd.esc">Échap</span></th><td data-i18n="k.esc"></td></tr>
+            <tr><th scope="row"><span class="kbd">Alt</span> + <span class="kbd">L</span></th><td data-i18n="k.altl"></td></tr>
+          </table>
+          <ul class="a11y-list">
+            <li><span data-i18n="a11y.motion"></span> <b id="motionVal"></b>. <span data-i18n="a11y.motionD"></span></li>
+            <li data-i18n="a11y.sr"></li>
+            <li data-i18n="a11y.focus"></li>
+            <li data-i18n="a11y.rtl"></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- =============================== 03 ESSAYER =============================== -->
-  <section class="chapter" id="essayer" data-lumi-section="Essayer" data-i18n-attr="data-lumi-section:nav.try">
+  <!-- =============================== 03 DÉMONSTRATION =============================== -->
+  <section class="chapter" id="demonstration" data-lumi-section="Démonstration" data-i18n-attr="data-lumi-section:nav.demo">
     <div class="wrap">
       <header class="ch-head reveal">
-        <p class="ch-label" data-i18n="try.label">03 — Essayer</p>
+        <p class="ch-label" data-i18n="demo.label">03 — Démonstration</p>
         <h2 data-i18n="try.title"></h2>
         <p class="ch-lead" data-i18n="try.lead"></p>
       </header>
 
-      <ol class="missions reveal" data-i18n-attr="aria-label:try.missions">
+      <ol class="missions glass reveal" data-i18n-attr="aria-label:try.missions">
         <li data-mission="email"><span class="mcheck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg></span><span data-i18n="m1"></span></li>
         <li data-mission="hesit"><span class="mcheck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg></span><span data-i18n="m2"></span></li>
         <li data-mission="rage"><span class="mcheck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg></span><span data-i18n="m3"></span></li>
@@ -177,7 +242,7 @@
       </ol>
 
       <div class="lab">
-        <form class="sheet reveal" id="signup" novalidate data-lumi-etape="4"
+        <form class="sheet glass reveal" id="signup" novalidate data-lumi-etape="4"
           data-i18n-attr="data-lumi-succes:f.success;data-lumi-titre:tour4.title;data-lumi-texte:tour4.text">
           <div class="sheet-head">
             <div><h3 data-i18n="f.title">Créer un compte</h3><p data-i18n="f.sub"></p></div>
@@ -209,7 +274,7 @@
           <div class="ok-box" id="ok" role="status"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M10 16.5l4.2 4.2 8-8.6"/></svg><span data-i18n="f.ok"></span></div>
         </form>
 
-        <div class="console reveal" style="--d:.08s" data-lumi-etape="5" data-i18n-attr="data-lumi-titre:tour5.title;data-lumi-texte:tour5.text">
+        <div class="console glass reveal" style="--d:.08s" data-lumi-etape="5" data-i18n-attr="data-lumi-titre:tour5.title;data-lumi-texte:tour5.text">
           <div class="c-tabs" role="tablist" id="cTabs" data-i18n-attr="aria-label:c.tabs">
             <button role="tab" id="ct-scn" aria-controls="cp-scn" aria-selected="true" data-i18n="c.tabScn">Scénarios</button>
             <button role="tab" id="ct-ctrl" aria-controls="cp-ctrl" aria-selected="false" tabindex="-1"><span data-i18n="c.tabCtrl">Contrôle</span><span class="count" id="pendingBadge" hidden>0</span></button>
@@ -229,11 +294,11 @@
             <p class="hint" id="modeHint" aria-live="polite"></p>
             <div class="c-row"><span id="animLabel" data-i18n="c.anim"></span><button class="switch" role="switch" id="animSwitch" aria-checked="true" aria-labelledby="animLabel"></button></div>
             <div class="c-row"><span id="voiceLabel" data-i18n="c.voice"></span><button class="switch" role="switch" id="voiceSwitch" aria-checked="false" aria-labelledby="voiceLabel"></button></div>
-            <div class="c-row"><span data-i18n="c.presence"></span><button class="btn btn-sm" id="visBtn"></button></div>
+            <div class="c-row"><span data-i18n="c.presence"></span><button class="btn btn-glass btn-sm" id="visBtn"></button></div>
             <div class="c-actions">
               <button class="btn btn-sm btn-primary" id="talkBtn" data-i18n="c.talk"></button>
-              <button class="btn btn-sm" id="recenterBtn" data-i18n="c.recenter"></button>
-              <button class="btn btn-sm" id="tourBtn2" data-i18n="c.tour"></button>
+              <button class="btn btn-sm btn-glass" id="recenterBtn" data-i18n="c.recenter"></button>
+              <button class="btn btn-sm btn-glass" id="tourBtn2" data-i18n="c.tour"></button>
             </div>
             <p class="c-pending" id="pendingTxt" aria-live="polite"></p>
             <p class="c-note" data-i18n="c.tip"></p>
@@ -243,74 +308,76 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- =============================== 04 CONFIANCE =============================== -->
-  <section class="chapter" id="confiance" data-lumi-section="Confiance" data-i18n-attr="data-lumi-section:nav.trust">
-    <div class="wrap">
-      <header class="ch-head reveal">
-        <p class="ch-label" data-i18n="trust.label">04 — Confiance</p>
-        <h2 data-i18n="trust.title"></h2>
-        <p class="ch-lead" data-i18n="trust.lead"></p>
-      </header>
-      <div class="trust">
-        <div class="reveal">
-          <h3 data-i18n="trust.dataTitle"></h3>
-          <dl class="facts">
-            <div class="fact"><span class="fi" aria-hidden="true">✓</span><dt data-i18n="trust.f1.t"></dt><dd><span data-i18n="trust.f1.d"></span><br><span class="net"><span data-i18n="trust.net"></span> <output id="netCount">0</output></span></dd></div>
-            <div class="fact"><span class="fi" aria-hidden="true">✓</span><dt data-i18n="trust.f2.t"></dt><dd data-i18n="trust.f2.d"></dd></div>
-            <div class="fact"><span class="fi" aria-hidden="true">✓</span><dt data-i18n="trust.f3.t"></dt><dd data-i18n="trust.f3.d"></dd></div>
-          </dl>
-          <div class="store" data-lumi-etape="6" data-i18n-attr="data-lumi-titre:tour6.title;data-lumi-texte:tour6.text">
-            <h4 data-i18n="trust.storeTitle"></h4>
-            <p data-i18n="trust.storeLead"></p>
-            <div id="storeView"></div>
-            <div class="store-foot"><button class="btn btn-sm" id="forgetBtn" data-i18n="trust.forget"></button><p id="forgetMsg" role="status"></p></div>
-          </div>
+      <!-- Studio vocal -->
+      <div class="voice glass reveal" id="voiceStudio">
+        <div class="voice-visual" aria-hidden="true">
+          <div class="vv-ring"></div>
+          <span class="vv-mic"><svg class="ico"><use href="#i-mic"/></svg></span>
+          <div class="vv-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
-        <div class="reveal" style="--d:.08s">
-          <h3 data-i18n="a11y.title"></h3>
-          <h4 class="sub" data-i18n="a11y.kb"></h4>
-          <table class="keys">
-            <tr><th scope="row"><span class="kbd">Tab</span></th><td data-i18n="k.tab"></td></tr>
-            <tr><th scope="row"><span class="kbd" data-i18n="kbd.enter">Entrée</span> / <span class="kbd" data-i18n="kbd.space">Espace</span></th><td data-i18n="k.enter"></td></tr>
-            <tr><th scope="row"><span class="kbd">← ↑ → ↓</span></th><td data-i18n="k.arrows"></td></tr>
-            <tr><th scope="row"><span class="kbd" data-i18n="kbd.esc">Échap</span></th><td data-i18n="k.esc"></td></tr>
-            <tr><th scope="row"><span class="kbd">Alt</span> + <span class="kbd">L</span></th><td data-i18n="k.altl"></td></tr>
-          </table>
-          <ul class="a11y-list">
-            <li><span data-i18n="a11y.motion"></span> <b id="motionVal"></b>. <span data-i18n="a11y.motionD"></span></li>
-            <li data-i18n="a11y.sr"></li>
-            <li data-i18n="a11y.focus"></li>
-            <li data-i18n="a11y.rtl"></li>
-          </ul>
+        <div class="voice-copy">
+          <h3 data-i18n="voice.title">Studio vocal</h3>
+          <p class="muted" data-i18n="voice.lead"></p>
+          <ol class="vstates">
+            <li class="vs-listen"><span class="vdot" aria-hidden="true"></span><div><b data-i18n="voice.s1"></b><span data-i18n="voice.s1d"></span></div></li>
+            <li class="vs-review"><span class="vdot" aria-hidden="true"></span><div><b data-i18n="voice.s2"></b><span data-i18n="voice.s2d"></span></div></li>
+            <li class="vs-speak"><span class="vdot" aria-hidden="true"></span><div><b data-i18n="voice.s3"></b><span data-i18n="voice.s3d"></span></div></li>
+          </ol>
+          <div class="cta"><button class="btn btn-primary" id="voiceStudioBtn"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span data-i18n="voice.cta">Ouvrir le studio vocal</span></button></div>
+          <p class="fine"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="voice.priv"></span></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- =============================== 05 PROJET =============================== -->
-  <section class="chapter" id="projet" data-lumi-section="Projet" data-i18n-attr="data-lumi-section:nav.project">
+  <!-- =============================== 04 SCÉNARIOS =============================== -->
+  <section class="chapter" id="scenarios" data-lumi-section="Scénarios" data-i18n-attr="data-lumi-section:nav.scenarios">
     <div class="wrap">
       <header class="ch-head reveal">
-        <p class="ch-label" data-i18n="proj.label">05 — Le projet</p>
-        <h2 data-i18n="proj.title"></h2>
-        <p class="ch-lead" data-i18n="proj.lead"></p>
+        <p class="ch-label" data-i18n="scn.label">04 — Scénarios</p>
+        <h2 data-i18n="how.tableTitle"></h2>
+        <p class="ch-lead" data-i18n="scn.lead"></p>
       </header>
-      <div class="proj">
-        <dl class="pfacts reveal">
-          <dt data-i18n="proj.k.event"></dt><dd data-i18n="proj.v.event"></dd>
-          <dt data-i18n="proj.k.challenge"></dt><dd data-i18n="proj.v.challenge"></dd>
-          <dt data-i18n="proj.k.org"></dt><dd data-i18n="proj.v.org"></dd>
-          <dt data-i18n="proj.k.what"></dt><dd data-i18n="proj.v.what"></dd>
-          <dt data-i18n="proj.k.tech"></dt><dd data-i18n="proj.v.tech"></dd>
-          <dt data-i18n="proj.k.code"></dt><dd><a href="https://github.com/nexoranuit-svg/lumi-mascotte" dir="ltr">github.com/nexoranuit-svg/lumi-mascotte</a></dd>
-        </dl>
-        <div class="code reveal" style="--d:.08s">
-          <div class="code-head"><span data-i18n="proj.int"></span><button class="btn-test" id="copyBtn" data-i18n="proj.copy">Copier</button></div>
-<pre><code id="snippet" data-lang="html">&lt;!-- 1. Une ligne suffit --&gt;
-&lt;script src="lumi.js" defer&gt;&lt;/script&gt;
+      <div class="sits" id="sits"></div>
+    </div>
+  </section>
+
+  <!-- =============================== 05 COMPARAISON =============================== -->
+  <section class="chapter" id="comparaison" data-lumi-section="Comparaison" data-i18n-attr="data-lumi-section:nav.compare">
+    <div class="wrap">
+      <header class="ch-head reveal">
+        <p class="ch-label" data-i18n="cmp.label">05 — Comparaison</p>
+        <h2 data-i18n="cmp.title"></h2>
+        <p class="ch-lead" data-i18n="cmp.lead"></p>
+      </header>
+      <div class="compare glass reveal" role="table" id="compare">
+        <div class="cmp-row cmp-head" role="row"><div role="columnheader" data-i18n="cmp.old"></div><div role="columnheader" data-i18n="cmp.new"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== 06 INTÉGRATION =============================== -->
+  <section class="chapter" id="integration" data-lumi-section="Intégration" data-i18n-attr="data-lumi-section:nav.integration">
+    <div class="wrap">
+      <header class="ch-head reveal">
+        <p class="ch-label" data-i18n="int.label">06 — Intégration</p>
+        <h2 data-i18n="int.title"></h2>
+        <p class="ch-lead" data-i18n="int.lead"></p>
+      </header>
+      <div class="integ">
+        <div class="code glass reveal">
+          <div class="code-head">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="code-tabs" role="tablist" id="codeTabs" aria-label="Code">
+              <button role="tab" id="tab-html" aria-controls="code-html" aria-selected="true">index.html</button>
+              <button role="tab" id="tab-js" aria-controls="code-js" aria-selected="false" tabindex="-1">app.js</button>
+              <button role="tab" id="tab-css" aria-controls="code-css" aria-selected="false" tabindex="-1">theme.css</button>
+            </div>
+            <button class="copy" id="copyBtn"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="proj.copy">Copier</span></button>
+          </div>
+<pre id="code-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0"><code data-lang="html">&lt;!-- 1. Une ligne suffit --&gt;
+&lt;script src="lumi.js" charset="utf-8" defer&gt;&lt;/script&gt;
 
 &lt;!-- 2. Optionnel : enrichir le contexte --&gt;
 &lt;input name="cp" pattern="\d{5}" required
@@ -322,18 +389,89 @@
   data-lumi-texte="Tout commence ici."&gt;
 
 &lt;!-- 3. Langue : suit &lt;html lang="fr|en|ar"&gt; --&gt;</code></pre>
+<pre id="code-js" role="tabpanel" aria-labelledby="tab-js" tabindex="0" hidden><code data-lang="js">// Faire parler Lumi immédiatement
+Lumi.say('Bonjour !', { mood: 'happy' });
+
+// Conseil soumis au limiteur, avec sa raison
+Lumi.suggest({ id: 'nouveaute', prio: 'normal',
+  text: 'Nouveau : l\'export PDF !', reason: 'Mise à jour récente' });
+
+// Émotions, modes, voix
+Lumi.mood('thinking');
+Lumi.setMode('muet');      // muet | discret | bavard
+Lumi.ask('Pourquoi le bouton est grisé ?');
+Lumi.openTalk();           // studio vocal
+
+// Écouter le moteur de contexte
+document.addEventListener('lumi:message', (e) =&gt; {
+  console.log(e.detail.id, e.detail.prio);
+});</code></pre>
+<pre id="code-css" role="tabpanel" aria-labelledby="tab-css" tabindex="0" hidden><code data-lang="css">/* Aux couleurs de votre application */
+lumi-mascotte {
+  --lumi-accent: #000091;
+  --lumi-light: #8b8bff;
+  --lumi-deep: #00006d;
+  --lumi-cyan: #22d3ee;
+  --lumi-size: 72px;
+}
+
+/* Le personnage seul */
+lumi-avatar { width: 240px; }</code></pre>
+        </div>
+        <div class="integ-side">
+          <ul class="api">
+            <li class="glass reveal"><code>Lumi.say(text, options)</code><p data-i18n="api.say"></p></li>
+            <li class="glass reveal" style="--d:.05s"><code>Lumi.suggest(message)</code><p data-i18n="api.suggest"></p></li>
+            <li class="glass reveal" style="--d:.1s"><code>Lumi.mood(nom)</code><p data-i18n="api.mood"></p></li>
+            <li class="glass reveal" style="--d:.15s"><code>Lumi.ask(question)</code><p data-i18n="api.ask"></p></li>
+            <li class="glass reveal" style="--d:.2s"><code>&lt;lumi-avatar mood="…"&gt;</code><p data-i18n="api.avatar"></p></li>
+          </ul>
+          <div class="glass panel reveal" style="--d:.1s">
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span data-i18n="int.attrs"></span></h3>
+            <div class="attrs"><code>data-lumi-aide</code><code>data-lumi-erreur</code><code>data-lumi-exemple</code><code>data-lumi-astuce</code><code>data-lumi-etape</code><code>data-lumi-succes</code><code>data-lumi-pourquoi</code><code>data-lumi-section</code></div>
+          </div>
         </div>
       </div>
+
+      <div class="project glass reveal">
+        <div class="project-head">
+          <span class="ic-tile lg"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg></span>
+          <div><h3 data-i18n="proj.h"></h3><p class="muted" data-i18n="proj.lead"></p></div>
+        </div>
+        <dl class="pfacts">
+          <div><dt data-i18n="proj.k.event"></dt><dd data-i18n="proj.v.event"></dd></div>
+          <div><dt data-i18n="proj.k.challenge"></dt><dd data-i18n="proj.v.challenge"></dd></div>
+          <div><dt data-i18n="proj.k.org"></dt><dd data-i18n="proj.v.org"></dd></div>
+          <div><dt data-i18n="proj.k.tech"></dt><dd data-i18n="proj.v.tech"></dd></div>
+          <div class="wide"><dt data-i18n="proj.k.what"></dt><dd data-i18n="proj.v.what"></dd></div>
+          <div class="wide"><dt data-i18n="proj.k.code"></dt><dd><a href="https://github.com/nexoranuit-svg/lumi-mascotte" dir="ltr">github.com/nexoranuit-svg/lumi-mascotte</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== 07 FAQ =============================== -->
+  <section class="chapter" id="faq" data-lumi-section="FAQ" data-i18n-attr="data-lumi-section:nav.faq">
+    <div class="wrap narrow">
+      <header class="ch-head single reveal">
+        <p class="ch-label" data-i18n="faq.label">07 — FAQ</p>
+        <h2 data-i18n="faq.title"></h2>
+      </header>
+      <div class="faq" id="faqList"></div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap foot"><span data-i18n="foot"></span><a href="https://github.com/nexoranuit-svg/lumi-mascotte" dir="ltr">GitHub</a></div>
+  <div class="wrap foot">
+    <a class="brand" href="#accueil" data-i18n-attr="aria-label:nav.home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="18" cy="3.2" r="2.4" fill="#84e5ef"/><circle cx="16" cy="19" r="11" fill="#8d77ff"/><circle cx="12.4" cy="18" r="2.4" fill="#fff"/><circle cx="19.6" cy="18" r="2.4" fill="#fff"/></svg><span>Lumi</span></a>
+    <span data-i18n="foot"></span>
+    <a href="https://github.com/nexoranuit-svg/lumi-mascotte" dir="ltr">GitHub</a>
+  </div>
 </footer>
 
 <script src="assets/i18n.js" defer></script>
-<script src="lumi.js" defer></script>
+<script src="lumi.js" charset="utf-8" defer></script>
 <script src="assets/site.js" defer></script>
 </body>
 </html>
